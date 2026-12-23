@@ -34,7 +34,7 @@ const e2e = (projects, env = {}) => {
   });
   const s = JSON.parse(readFileSync('test-results/e2e.json', 'utf8')).stats;
   const note = `${s.expected} trecute, ${s.unexpected} eșuate, ${s.skipped} omise`;
-  if (r.status) throw new Error(note);
+  if (r.status || !s.expected) throw new Error(note);
   return note;
 };
 const docker = (...a) => spawnSync('docker', a, { encoding: 'utf8' });

@@ -43,7 +43,13 @@ export function BookingPanel({
   const fits = (p: Pet) => l.species.includes(p.species) && (p.species !== 'caine' || !p.weight_kg || l.dog_sizes.includes(sizeOf(p.weight_kg)!));
   const [ids, setIds] = useState<string[]>(() => {
     const pre = pets.filter((p) => preselect?.includes(p.id)).map((p) => p.id);
-    return pre.length ? pre : pets.filter(fits).length === 1 ? [pets.filter(fits)[0].id] : [];
+    if (pre.length) return pre;
+    const ok = pets.filter(fits);
+    if (ok.length === 1) return [ok[0].id];
+    // Căutarea a cerut, de exemplu, un câine, iar proprietarul are exact unul: îl bifăm. Dacă sunt mai mulți, alege omul.
+    const kinds = [...new Set(initial.pets.map((x) => x.species))];
+    const same = kinds.every((k) => ok.filter((x) => x.species === k).length === initial.pets.filter((x) => x.species === k).length);
+    return same ? ok.filter((x) => kinds.includes(x.species)).map((x) => x.id) : [];
   });
   const [res, setRes] = useState<Res | null>(null);
   const [resKey, setResKey] = useState('');

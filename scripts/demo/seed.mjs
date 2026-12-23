@@ -5,7 +5,8 @@ import { writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import sharp from 'sharp';
-import { dbSsl, isLocal, localStack, readEnv } from '../lib.mjs';
+import { dbSsl } from '../db.mjs';
+import { isLocal, localStack, readEnv } from '../lib.mjs';
 import { CATS, DOGS, portrait, SCENES } from './art.mjs';
 
 const args = process.argv.slice(2);

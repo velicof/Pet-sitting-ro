@@ -2,7 +2,8 @@
 //   node scripts/moderator.mjs <e-mail> [moderator|admin|retrage]
 // Online: MODERATOR_DB_URL în terminal și --la-distanta.
 import pg from 'pg';
-import { dbSsl, localStack } from './lib.mjs';
+import { dbSsl } from './db.mjs';
+import { localStack } from './lib.mjs';
 const [email, role = 'moderator'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!email || !['moderator', 'admin', 'retrage'].includes(role))
   throw new Error('Folosește: node scripts/moderator.mjs <e-mail> [moderator|admin|retrage]');
