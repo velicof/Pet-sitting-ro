@@ -58,15 +58,23 @@ end $$;
 
 create function private.add_proposal(b public.bookings, p_kind text, p_author uuid, p_schedule jsonb, p_pets uuid[], p_override jsonb, p_note text, p_key uuid, p_author_accepts boolean) returns public.proposals
 language plpgsql security definer set search_path = '' as $$
-declare l public.listings; q jsonb; v public.proposals; rq public.care_requests; i text;
+declare l public.listings; q jsonb; v public.proposals; rq public.care_requests; i text; t jsonb; v_special jsonb;
 begin
   select * into l from public.listings where id = b.listing_id;
+  if p_kind = 'change' then
+    -- Modificările se calculează cu tarifele convenite, nu cu cele actuale din profil.
+    select rules_snapshot->'tariff' into t from public.proposals where booking_id = b.id and version = b.version;
+    l.pricing_mode := t->>'mode'; l.base_price_bani := (t->>'base')::int; l.extra_pet_bani := (t->>'extra')::int; l.late_pickup_after := (t->>'late_after')::time; l.late_pickup_bani := (t->>'late')::int;
+    l.duration_min := (t->>'dur')::int; l.long_duration_min := (t->>'long_dur')::int; l.long_price_bani := (t->>'long')::int; v_special := t->'specials';
+  else
+    select coalesce(jsonb_agg(jsonb_build_object('start_date',start_date,'end_date',end_date,'price_bani',price_bani,'label',label)),'[]') into v_special from public.listing_special_prices where listing_id = l.id;
+  end if;
+  t := jsonb_build_object('mode',l.pricing_mode,'base',l.base_price_bani,'extra',l.extra_pet_bani,'late_after',l.late_pickup_after,'late',l.late_pickup_bani,'dur',l.duration_min,'long_dur',l.long_duration_min,'long',l.long_price_bani,'specials',v_special);
   perform private.check_pets(b.owner_id, p_pets);
   i := private.fit_issue(l, private.pets_brief(p_pets)); if i is not null then perform private.fail(i); end if;
   -- Un anunț gratuit rămâne gratuit pentru cererile directe.
   if b.request_id is null and l.pricing_mode = 'GRATUIT' and p_override->>'mode' = 'CU_TARIF' then perform private.fail('anunt_gratuit'); end if;
-  -- O modificare fără preț nou păstrează prețul convenit, nu tariful actual al profilului.
-  q := private.compute_quote(l, p_schedule, cardinality(p_pets), p_override);
+  q := private.compute_quote(l, p_schedule, cardinality(p_pets), p_override, v_special);
   if (q->>'starts_at')::timestamptz < now() - interval '1 hour' and p_kind <> 'change' then perform private.fail('data_trecuta'); end if;
   if b.request_id is not null then
     select * into rq from public.care_requests where id = b.request_id;
@@ -77,7 +85,7 @@ begin
   insert into public.proposals(booking_id, version, kind, author_id, client_key, schedule, pet_ids, pets_snapshot, quote, override, rules_snapshot, pricing_mode, total_bani, note, owner_accepted_at, sitter_accepted_at)
   values (b.id, coalesce((select max(version) from public.proposals where booking_id = b.id),0)+1, p_kind, p_author, p_key, p_schedule, p_pets,
     (select jsonb_agg(jsonb_build_object('id',id,'name',name,'species',species) order by name) from public.pets where id = any(p_pets)), q, coalesce(p_override,'{}'),
-    jsonb_build_object('title',l.title,'rules',l.rules,'cancel_policy',l.cancel_policy), q->>'mode', (q->>'total_bani')::int, coalesce(p_note,''),
+    jsonb_build_object('title',l.title,'rules',l.rules,'cancel_policy',l.cancel_policy,'tariff',t), q->>'mode', (q->>'total_bani')::int, coalesce(p_note,''),
     case when p_author_accepts and p_author = b.owner_id then now() end, case when p_author_accepts and p_author = b.sitter_id then now() end)
   returning * into v;
   return v;
@@ -198,10 +206,7 @@ begin
   v_kind := case when b.status = 'requested' then 'offer' else 'change' end;
   select * into cur from public.proposals where booking_id = b.id and version = b.version;
   if v_kind = 'change' and o = '{}'::jsonb then
-    -- păstrează tariful unitar convenit
-    o := case when cur.pricing_mode = 'GRATUIT' then '{"mode":"GRATUIT"}'::jsonb when cur.override ? 'unit_bani' then cur.override
-      else jsonb_strip_nulls(jsonb_build_object('mode','CU_TARIF','unit_bani',(select (x->>'unit_bani')::int from jsonb_array_elements(cur.quote->'lines') x where x->>'code' in ('base','special') order by x->>'code' limit 1),
-        'extra_pet_bani',(select (x->>'unit_bani')::int from jsonb_array_elements(cur.quote->'lines') x where x->>'code'='extra_pet'))) end;
+    o := cur.override; -- tariful negociat rămâne valabil
   end if;
   p := private.add_proposal(b, v_kind, me, p_schedule, p_pets, o, p_note, p_key, true);
   if v_kind = 'offer' then

@@ -82,7 +82,8 @@ begin
 end $$;
 
 -- Singurul loc în care se calculează prețul. Sume în bani întregi.
-create function private.compute_quote(l public.listings, s jsonb, p_pets int, o jsonb default '{}') returns jsonb
+-- p_specials: tarifele speciale înghețate la acord; null înseamnă cele din anunț.
+create function private.compute_quote(l public.listings, s jsonb, p_pets int, o jsonb default '{}', p_specials jsonb default null) returns jsonb
 language plpgsql stable set search_path = '' as $$
 declare v_mode text; v_units int; v_unit int; v_extra int; v_late int; v_lines jsonb := '[]'; v_total bigint := 0; r record; v_min timestamptz; v_max timestamptz;
   v_dur int; v_custom boolean := false; v_diff int := 0;
@@ -109,7 +110,8 @@ begin
   for r in
     select coalesce(sp.price_bani + v_diff, v_unit + v_diff) as price, sp.id is not null as special, coalesce(sp.label,'') as label, count(*)::int as qty, min(u.local_date) as d
     from private.schedule_units(l.service, s) u
-    left join public.listing_special_prices sp on not v_custom and sp.listing_id = l.id and u.local_date >= sp.start_date and u.local_date < sp.end_date
+    left join (select x.id::text as id, x.start_date, x.end_date, x.price_bani, x.label from public.listing_special_prices x where p_specials is null and x.listing_id = l.id
+      union all select 'snap', (j->>'start_date')::date, (j->>'end_date')::date, (j->>'price_bani')::int, j->>'label' from jsonb_array_elements(coalesce(p_specials,'[]')) j) sp on not v_custom and u.local_date >= sp.start_date and u.local_date < sp.end_date
     group by 1,2,3 order by 2, 5
   loop
     v_lines := v_lines || jsonb_build_object('code', case when r.special then 'special' else 'base' end, 'label', r.label, 'date', r.d, 'qty', r.qty, 'unit_bani', r.price, 'total_bani', r.qty*r.price);
