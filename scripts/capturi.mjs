@@ -38,7 +38,10 @@ const shot = async (p, name) => {
 const follow = async (p, from, re) => {
   await p.goto(from, { waitUntil: 'networkidle' });
   const hrefs = await p.locator('main a').evaluateAll((a) => a.map((x) => x.getAttribute('href') ?? ''));
-  await p.goto(hrefs.find((h) => re.test(h)), { waitUntil: 'networkidle' });
+  await p.goto(
+    hrefs.find((h) => re.test(h)),
+    { waitUntil: 'networkidle' },
+  );
 };
 
 for (const phone of [true, false]) {
@@ -48,7 +51,10 @@ for (const phone of [true, false]) {
   await shot(v, `${k}-01-acasa`);
   // Căutarea pornește din formular, ca la un utilizator.
   await v.getByRole('combobox', { name: 'Localitate sau cartier' }).fill('Drumul Taberei');
-  await v.getByRole('option', { name: /Drumul Taberei/ }).first().click();
+  await v
+    .getByRole('option', { name: /Drumul Taberei/ })
+    .first()
+    .click();
   await v.getByRole('button', { name: 'Câine', exact: true }).click();
   await v.getByRole('button', { name: 'Caută îngrijitori' }).click();
   await v.waitForURL(/\/cauta/);
