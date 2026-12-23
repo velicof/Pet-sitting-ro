@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { COUNTIES } from '@/lib/counties';
 import { rpc } from '@/lib/supabase-server';
 import { Cases, Listings, Profiles, Requests, ReviewsQueue } from './queues';

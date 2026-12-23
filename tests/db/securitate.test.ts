@@ -227,6 +227,12 @@ describe('T11: roluri și moderare', () => {
   });
 });
 describe('T14 și T16', () => {
+  it('începutul comun aduce cartierul și orașul înaintea satelor', async () => {
+    const f = async (q: string) => (await ok(anon().rpc('search_places', { p_q: q }))).map((x: { label: string }) => x.label);
+    expect((await f('ghenc'))[0]).toContain('Ghencea');
+    expect((await f('timi')).slice(0, 2).join()).toContain('Timișoara');
+    expect((await f('drumul t'))[0]).toContain('Drumul Taberei');
+  });
   it('căutare fără diacritice și localități cu nume repetat', async () => {
     const f = async (q: string) => (await ok(anon().rpc('search_places', { p_q: q }))).map((x: any) => x.label);
     expect((await f('drumul taberei'))[0]).toContain('Drumul Taberei');

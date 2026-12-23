@@ -25,7 +25,7 @@ export function Favorite({
     <button
       type="button"
       aria-pressed={on}
-      aria-label={on ? `Scoate ${name} din favorite` : `Adaugă ${name} la favorite`}
+      aria-label={wide ? undefined : on ? `Scoate ${name} din favorite` : `Adaugă ${name} la favorite`}
       disabled={busy}
       className={wide ? 'btn btn-line' : 'grid size-11 place-items-center rounded-full bg-paper shadow-lift'}
       onClick={async (e) => {

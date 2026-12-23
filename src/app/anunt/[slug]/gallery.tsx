@@ -25,7 +25,7 @@ export function Gallery({ photos, title }: { photos: { path: string; alt: string
             key={p.path}
             type="button"
             onClick={() => setAt(i)}
-            aria-label={`Deschide fotografia ${i + 1} din ${photos.length}`}
+            aria-label={i === 2 && photos.length > 3 ? `Vezi toate ${photos.length} fotografiile` : `Deschide fotografia ${i + 1} din ${photos.length}`}
             className={`relative min-h-0 overflow-hidden ${i === 0 && photos.length > 2 ? 'row-span-2' : ''}`}
           >
             <img

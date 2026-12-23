@@ -56,9 +56,7 @@ export function PhotoButton({
         ref={ref}
         type="file"
         accept="image/*"
-        className="sr-only"
-        tabIndex={-1}
-        aria-label={label}
+        hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';

@@ -212,12 +212,14 @@ end $$;
 
 create function public.search_places(p_q text, p_limit int default 8) returns table(id int, kind text, label text, county_code text, lat float8, lon float8)
 language sql stable security definer set search_path = '' as $$
-  with q as (select private.fold(left(p_q,80)) t)
+  with q as materialized (select private.fold(left(p_q,80)) t, p_q like '%,%' c)
   select p.id, p.kind, p.label, p.county_code, p.lat, p.lon from public.places p, q
-  where length(q.t) >= 2 and (p.name_search like q.t || '%' or p.name_search like '% ' || q.t || '%' or private.fold(p.label) like q.t || '%'
+  where length(q.t) >= 2 and (p.name_search like q.t || '%' or p.name_search like '% ' || q.t || '%' or (q.c and private.fold(p.label) like q.t || '%')
      or (length(q.t) >= 4 and p.name_search operator(extensions.%) q.t))
-  order by (p.name_search = q.t) desc, (p.name_search like q.t || '%') desc, extensions.similarity(p.name_search, q.t) desc,
-    case p.kind when 'judet' then -1 else p.population end desc, p.label limit least(greatest(p_limit,1),20) $$;
+  order by (p.name_search = q.t) desc, (p.name_search like q.t || '%') desc,
+    -- la un început comun, locurile mari și cartierele apar înaintea satelor cu nume asemănător
+    case when p.name_search like q.t || '%' then case p.kind when 'judet' then -1 when 'cartier' then greatest(p.population, 60000) else p.population end end desc nulls last,
+    extensions.similarity(p.name_search, q.t) desc, p.population desc, p.label limit least(greatest(p_limit,1),20) $$;
 
 create function private.sitter_stats(p_sitter uuid) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
@@ -241,7 +243,7 @@ begin
   select * into pl from public.places where id = (p->>'place_id')::int;
   v_count := greatest(jsonb_array_length(v_pets),1);
   if s is not null then perform private.schedule_units(v_service, s); end if;
-  with cand as (
+  with cand as materialized (
     select l.*, pp.label as place_label, pp.name as place_name, pp.lat as plat, pp.lon as plon, pr.first_name, pr.photo_path as owner_photo, pr.approved_at as profile_approved, pr.is_demo as demo,
       st.experience_years, st.calendar_confirmed_at,
       case when pl.id is null or pl.kind = 'judet' then null else private.distance_km(pl.lat, pl.lon, pp.lat, pp.lon) end as km
@@ -260,9 +262,10 @@ begin
       and (p->>'min_experience' is null or st.experience_years >= (p->>'min_experience')::int)
       and private.fit_issue(l, v_pets) is null
       and (v_me is null or not private.blocked_between(v_me, l.owner_id))
-  ), priced as (
-    select c.*, case when s is not null then private.quote_or_null(c.id, s, v_count) end as q,
-      case when s is not null then private.quote_blocker(c.id, s, v_count) end as issue from cand c
+  ), free as materialized ( -- disponibilitatea elimină cei mai mulți candidați, prețul se calculează doar pentru restul
+    select c.*, case when s is not null then private.quote_blocker(c.id, s, v_count) end as issue from cand c
+  ), priced as materialized (
+    select f.*, case when s is not null then private.quote_or_null(f.id, s, v_count) end as q from free f where f.issue is null
   ), ok as (
     select x.*, rv.rating, coalesce(rv.n,0) as reviews, (x.q->>'total_bani')::bigint as total,
       40/(1+coalesce(x.km,3)/3) + 25*((coalesce(rv.rating,4.2)*coalesce(rv.n,0)+4.2*3)/(coalesce(rv.n,0)+3))/5
@@ -270,7 +273,7 @@ begin
         + case when x.calendar_confirmed_at > now() - interval '14 days' then 8 else 0 end
         + case when x.pricing_mode = 'GRATUIT' and v_mode = 'free' then 0 else 0 end as score
     from priced x left join lateral (select round(avg(r.rating),1) rating, count(*) n from public.reviews r where r.target_id = x.owner_id and r.direction='owner_to_sitter' and r.published_at is not null and r.hidden_at is null) rv on true
-    where (s is null or (x.q is not null and x.issue is null)) and (v_max is null or s is null or (x.q->>'total_bani')::bigint <= v_max)
+    where (s is null or x.q is not null) and (v_max is null or s is null or (x.q->>'total_bani')::bigint <= v_max)
   ), page as (
     select o.*, count(*) over () as cnt, row_number() over (order by
       case when v_sort = 'pret' then coalesce(o.total, coalesce(o.base_price_bani,0)) end asc nulls last,

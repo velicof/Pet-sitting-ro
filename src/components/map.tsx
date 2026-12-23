@@ -36,6 +36,10 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
         zoomSnap: 0.5,
         attributionControl: true,
         zoomControl: false,
+        // fără animații care ar continua după închiderea hărții
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
       }).setView([center.lat, center.lon], zoom);
       map.current = m;
       L.control.zoom({ zoomInTitle: 'Apropie', zoomOutTitle: 'Depărtează' }).addTo(m);
@@ -81,7 +85,28 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
         el.on('click', () => pick.current?.(p.id));
         store.set(p.id, el);
       }
-      if (list.length > 1) m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lon] as [number, number])).pad(0.15), { maxZoom: 13.5 });
+      // Etichetele care s-ar suprapune coboară una sub alta, ca fiecare să poată fi atinsă.
+      const spread = () => {
+        const put: DOMRect[] = [];
+        for (const k of store.values()) {
+          const e = k.getElement();
+          if (!e) continue;
+          e.style.marginTop = '-14px';
+          let r = e.getBoundingClientRect();
+          for (let i = 0, d = 0; i < 60; i++) {
+            const hit = put.find((o) => r.left < o.right + 4 && r.right > o.left - 4 && r.top < o.bottom + 4 && r.bottom > o.top - 4);
+            if (!hit) break;
+            d += hit.bottom + 5 - r.top;
+            e.style.marginTop = `${d - 14}px`;
+            r = e.getBoundingClientRect();
+          }
+          put.push(r);
+        }
+      };
+      m.on('zoomend', spread);
+      setTimeout(() => !dead && spread(), 60);
+      document.fonts.ready.then(() => !dead && spread());
+      if (list.length > 1) m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lon] as [number, number])).pad(0.15), { maxZoom: 13.5, animate: false });
     })();
     return () => {
       dead = true;

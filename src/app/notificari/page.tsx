@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Empty } from '@/components/ui';
 import { ago } from '@/lib/dates';
 import { requireMe, serverClient } from '@/lib/supabase-server';

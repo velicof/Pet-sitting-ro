@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { PrivatePhoto } from '@/components/photos';
 import { Empty, Icon } from '@/components/ui';
 import { SPECIES } from '@/lib/domain';

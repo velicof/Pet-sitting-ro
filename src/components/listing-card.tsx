@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { publicPhoto } from '@/lib/config';
 import { lei, priceLabel, SERVICE, units } from '@/lib/domain';
 import type { SearchItem } from '@/lib/types';
@@ -25,14 +25,15 @@ export function ListingCard({
   return (
     <article className="card relative grid grid-cols-[7.500rem_1fr] overflow-hidden sm:grid-cols-[13rem_1fr]" data-testid="anunt">
       {l.photo ? (
-        <img
-          src={publicPhoto(l.photo, true)}
-          alt=""
-          loading={eager ? 'eager' : 'lazy'}
-          width={208}
-          height={190}
-          className="h-full min-h-40 w-full bg-haze object-cover"
-        />
+        // Imaginea nu dă înălțimea rândului, deci cardul nu se mișcă la încărcare.
+        <div className="relative min-h-40 bg-haze">
+          <img
+            src={publicPhoto(l.photo, true)}
+            alt=""
+            loading={eager ? 'eager' : 'lazy'}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
       ) : (
         <div className="grid min-h-40 place-items-center bg-haze text-voronet">
           <Icon n="paw" size={36} />
@@ -49,7 +50,7 @@ export function ListingCard({
         </h3>
         <p className="text-[.95rem] text-soft">
           {l.first_name}, {l.place.split(',').slice(0, 2).join(',')}
-          {l.km !== null && `, la ~${String(l.km).replace('.', ',')} km`}
+          {l.km !== null && (l.km < 0.5 ? ', în zona căutată' : `, la ~${String(l.km).replace('.', ',')} km`)}
         </p>
         <div className="my-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[.92rem]">
           <Rating rating={l.rating} reviews={l.reviews} />

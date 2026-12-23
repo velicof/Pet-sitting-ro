@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import type { Me } from '@/lib/types';
@@ -30,9 +30,6 @@ export function Header({ me, name }: { me: Me | null; name: string }) {
   const item = 'flex min-h-11 items-center rounded-lg px-3 hover:bg-mist';
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper">
-      <a href="#continut" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
-        Sari la conținut
-      </a>
       <div className="wrap flex h-16 items-center justify-between gap-2">
         <Logo name={name} />
         <nav aria-label="Principală" className="flex items-center gap-1">

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 export const metadata = { title: 'Confidențialitate' };
 export default function Page() {
   const rows = [

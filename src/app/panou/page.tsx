@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Avatar, Badge, Empty, Icon } from '@/components/ui';
 import { lei, SERVICE, STATUS } from '@/lib/domain';
 import { fmtInstantDay } from '@/lib/dates';

@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ListingCard } from '@/components/listing-card';
@@ -76,8 +76,8 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
         type="button"
         onClick={() => setEdit(true)}
         className="card flex w-full items-center gap-3 px-4 py-3 text-left hover:border-voronet"
-        aria-label="Modifică căutarea"
       >
+        <span className="sr-only">Modifică căutarea: </span>
         <Icon n="search" className="text-voronet" />
         <span className="min-w-0 flex-1">
           <strong className="block truncate">
@@ -101,7 +101,7 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
             <button
               key={k}
               type="button"
-              className="chip flex-1 justify-center sm:flex-none"
+              className="chip flex-1 justify-center whitespace-nowrap px-1.5 sm:flex-none sm:px-3"
               aria-pressed={s.mode === k}
               onClick={() => go({ mode: k, max: k === 'free' ? null : s.max })}
             >

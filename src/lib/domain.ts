@@ -162,7 +162,7 @@ export function parseLei(s: string): number | null {
   return Math.round(parseFloat(t) * 100);
 }
 export const priceLabel = (l: { mode: Mode; base_price_bani: number | null; service: Service }) =>
-  l.mode === 'GRATUIT' ? 'Gratuit' : `${lei(l.base_price_bani ?? 0)}/${SERVICE[l.service].unit}`;
+  l.mode === 'GRATUIT' ? 'Gratuit' : l.base_price_bani ? `${lei(l.base_price_bani)}/${SERVICE[l.service].unit}` : 'Tarif necompletat';
 export function lineLabel(q: Quote, l: QuoteLine) {
   if (l.code === 'base') return `${SERVICE[q.service].short} ${l.qty} × ${lei(l.unit_bani)}`;
   if (l.code === 'special') return `${l.label || 'Tarif special'} ${l.qty} × ${lei(l.unit_bani)}`;

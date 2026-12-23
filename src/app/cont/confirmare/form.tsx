@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Alert, useAction } from '@/components/ui';
 import { sb } from '@/lib/supabase-browser';
 import { authError } from '../form';

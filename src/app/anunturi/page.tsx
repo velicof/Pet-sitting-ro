@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Badge, Icon, SERVICE_ICON } from '@/components/ui';
 import { publicPhoto } from '@/lib/config';
 import { LISTING_STATUS, priceLabel, SERVICE, type Mode, type Service } from '@/lib/domain';

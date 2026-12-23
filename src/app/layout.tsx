@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import Link from 'next/link';
+import Link from '@/components/link';
 import '@fontsource-variable/figtree/index.css';
 import '@fontsource-variable/bricolage-grotesque/index.css';
 import './globals.css';
@@ -24,10 +24,13 @@ export default async function Layout({ children }: { children: React.ReactNode }
   return (
     <html lang="ro">
       <body className="flex min-h-dvh flex-col">
+        <a href="#continut" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
+          Sari la conținut
+        </a>
         <SessionGuard userId={me?.id ?? null} />
         {IS_DEMO && (
           <p className="bg-ink px-4 py-1.5 text-center text-sm text-white">
-            Mediu de test cu persoane și anunțuri fictive.{' '}
+            Mediu de test, date fictive.{' '}
             <Link href="/demo" className="font-semibold underline">
               Conturi demo
             </Link>
@@ -42,7 +45,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
             </Link>
           </p>
         )}
-        <main id="continut" className="flex-1 pb-12">
+        <main id="continut" tabIndex={-1} className="flex-1 pb-12 outline-none">
           {children}
         </main>
         <footer className="border-t border-line bg-mist pb-24 pt-8 md:pb-8">

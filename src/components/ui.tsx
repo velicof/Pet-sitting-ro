@@ -178,7 +178,10 @@ export function Sheet({
       ref={ref}
       className="sheet"
       aria-label={title}
-      onClose={onClose}
+      onClose={(e) => {
+        // Ignoră închiderea unui dialog imbricat și închiderea cerută din cod, care sosește după ce s-a deschis altul.
+        if (open && e.target === ref.current) onClose();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}

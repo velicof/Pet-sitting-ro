@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Favorite } from '@/components/favorite';
 import { Empty, Icon } from '@/components/ui';
 import { publicPhoto } from '@/lib/config';
@@ -39,7 +39,7 @@ export default async function Page() {
       <section className="mb-8">
         <h2 className="mb-3">Îngrijitori favoriți</h2>
         {!favs.length ? (
-          <Empty title="Nicio favorită încă">
+          <Empty title="Niciun favorit încă">
             <p>Apasă inima de pe un anunț ca să îl găsești repede aici.</p>
             <Link className="btn btn-main" href="/">
               Caută îngrijitori

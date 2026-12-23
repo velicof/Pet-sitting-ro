@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Empty } from '@/components/ui';
 import { addDays, today } from '@/lib/dates';
 import { requireMe, rpc, serverClient } from '@/lib/supabase-server';

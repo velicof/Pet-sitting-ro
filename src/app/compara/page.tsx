@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Avatar, Empty, Icon, Rating } from '@/components/ui';
 import { publicPhoto } from '@/lib/config';
 import { CANCEL, lei, priceLabel, SERVICE, SIZE_SHORT, SPECIES, type Quote } from '@/lib/domain';

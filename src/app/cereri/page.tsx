@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/link';
 import { Badge, Empty } from '@/components/ui';
 import { RequestInfo } from '@/components/request-card';
 import { SERVICE } from '@/lib/domain';

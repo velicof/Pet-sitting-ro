@@ -2,8 +2,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { sb } from '@/lib/supabase-browser';
+let leaving = false; // ieșirea pornită din această filă își alege singură destinația
 /** Curăță orice urmă locală și reîncarcă aplicația, ca următorul utilizator al telefonului să nu vadă nimic. */
 export async function leave(to = '/') {
+  leaving = true;
   try {
     await sb().removeAllChannels();
     await sb().auth.signOut({ scope: 'local' });
@@ -47,6 +49,7 @@ export function SessionGuard({ userId }: { userId: string | null }) {
       if (alive) ch.subscribe();
     });
     const { data } = c.auth.onAuthStateChange((ev: string, session: { user: { id: string } } | null) => {
+      if (leaving) return;
       if (ev === 'SIGNED_OUT' || (session && session.user.id !== userId)) window.location.replace('/');
     });
     return () => {
