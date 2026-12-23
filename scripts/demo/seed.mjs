@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 import sharp from 'sharp';
-import { isLocal, localStack, readEnv } from '../lib.mjs';
+import { dbSsl, isLocal, localStack, readEnv } from '../lib.mjs';
 import { CATS, DOGS, portrait, SCENES } from './art.mjs';
 
 const args = process.argv.slice(2);
@@ -16,7 +16,7 @@ const DB = env.DEMO_DB_URL ?? env.DB_URL,
   KEY = env.DEMO_PUBLISHABLE_KEY ?? env.PUBLISHABLE_KEY;
 if (!DB || !API || !KEY) throw new Error('Lipsesc DEMO_DB_URL, DEMO_API_URL sau DEMO_PUBLISHABLE_KEY.');
 if (!remote && (!isLocal(DB) || !isLocal(API))) throw new Error('Datele demo se instalează implicit doar pe baza locală.');
-const sql = new pg.Client({ connectionString: DB, ssl: isLocal(DB) ? false : { rejectUnauthorized: false } });
+const sql = new pg.Client({ connectionString: DB, ssl: dbSsl(DB) });
 await sql.connect();
 const q = async (t, p) => (await sql.query(t, p)).rows;
 const uid = (s) => {

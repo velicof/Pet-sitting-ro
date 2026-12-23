@@ -179,7 +179,7 @@ export function petsSummary(list: PetBrief[]) {
 }
 
 /** Acceptă doar destinații din aplicație, ca linkurile de autentificare să nu poată trimite în altă parte. */
-export function safeNext(v: string | null | undefined, fallback = '/panou') {
+export function safeNext(v: string | null | undefined, fallback = '/panou'): string {
   if (!v) return fallback;
   let path = v;
   if (/^https?:/i.test(v)) {
@@ -191,4 +191,16 @@ export function safeNext(v: string | null | undefined, fallback = '/panou') {
     }
   }
   return /^\/(?![\\/])/.test(path) && !/[\u0000-\u001f]/.test(path) && path !== '/' ? path : fallback;
+}
+
+/** Adresa la care se întoarce orice link trimis de serviciul de autentificare. */
+export const confirmUrl = (origin: string, tip: 'email' | 'recovery' | 'email_change', next: string) =>
+  `${origin}/cont/confirmare?tip=${tip}&next=${encodeURIComponent(next)}`;
+
+/** Șablonul propriu pune adresa de retur în „next”; aici rămâne doar destinația finală. */
+export function finalNext(v: string | null | undefined, fallback = '/panou') {
+  const path = safeNext(v, fallback);
+  if (!path.startsWith('/cont/confirmare')) return path;
+  const inner = safeNext(new URLSearchParams(path.split('?')[1] ?? '').get('next'), fallback);
+  return inner.startsWith('/cont/confirmare') ? fallback : inner;
 }

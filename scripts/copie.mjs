@@ -6,9 +6,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { createClient } from '@supabase/supabase-js';
-import { localStack } from './lib.mjs';
+import { CA_FILE, dbSsl, localStack } from './lib.mjs';
 const [cmd, arg] = process.argv.slice(2);
 const remote = process.argv.includes('--la-distanta');
 const s = localStack();
@@ -22,7 +23,7 @@ const big = { maxBuffer: 2 ** 31 - 1 };
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 /** Numărul exact de rânduri și obiecte care trebuie să se regăsească după restaurare. */
 async function census(url) {
-  const c = new pg.Client({ connectionString: url, ssl: /127\.0\.0\.1|localhost/.test(url) ? false : { rejectUnauthorized: false } });
+  const c = new pg.Client({ connectionString: url, ssl: dbSsl(url) });
   await c.connect();
   const out = {};
   const { rows } = await c.query(
@@ -44,13 +45,26 @@ async function census(url) {
 if (cmd === 'fa') {
   const dir = path.join('backups', new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-'));
   mkdirSync(path.join(dir, 'fisiere'), { recursive: true });
+  if (remote) execFileSync('docker', ['cp', fileURLToPath(CA_FILE), `${BOX}:/tmp/supabase-ca.crt`]);
   const dump = execFileSync(
     'docker',
-    ['exec', '-e', 'COPIE_URL', BOX, 'sh', '-c', remote ? 'pg_dump "$COPIE_URL" -Fc' : 'pg_dump -U postgres -d postgres -Fc'],
-    { ...big, env: { ...process.env, COPIE_URL: DB } },
+    [
+      'exec',
+      '-e',
+      'COPIE_URL',
+      '-e',
+      'PGSSLMODE',
+      '-e',
+      'PGSSLROOTCERT',
+      BOX,
+      'sh',
+      '-c',
+      remote ? 'pg_dump "$COPIE_URL" -Fc' : 'pg_dump -U postgres -d postgres -Fc',
+    ],
+    { ...big, env: { ...process.env, COPIE_URL: DB, PGSSLMODE: remote ? 'verify-full' : 'prefer', PGSSLROOTCERT: '/tmp/supabase-ca.crt' } },
   );
   writeFileSync(path.join(dir, 'baza.dump'), dump);
-  const c = new pg.Client({ connectionString: DB, ssl: remote ? { rejectUnauthorized: false } : false });
+  const c = new pg.Client({ connectionString: DB, ssl: dbSsl(DB) });
   await c.connect();
   const { rows } = await c.query(`select bucket_id b, name n from storage.objects order by 1,2`);
   await c.end();

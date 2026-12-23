@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Boot, Alert, useAction } from '@/components/ui';
+import { confirmUrl } from '@/lib/domain';
 import { sb } from '@/lib/supabase-browser';
 import { authError } from '../form';
 export default function Page() {
@@ -19,7 +20,9 @@ export default function Page() {
           onSubmit={(e) => {
             e.preventDefault();
             act.run(async () => {
-              const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/cont/parola-noua` });
+              const { error } = await sb().auth.resetPasswordForEmail(email.trim(), {
+                redirectTo: confirmUrl(window.location.origin, 'recovery', '/cont/parola-noua'),
+              });
               if (error) throw authError(error);
               setSent(true);
             });

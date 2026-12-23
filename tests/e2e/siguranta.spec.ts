@@ -22,6 +22,7 @@ import {
   test,
   uuid,
 } from './kit';
+import type { Page } from '@playwright/test';
 import { readEnv } from '../../scripts/lib.mjs';
 
 const MAIL = 'http://127.0.0.1:54324/api/v1';
@@ -276,6 +277,55 @@ test('T14 cont nou din telefon, căutare păstrată, recuperare, ieșire, export
   await p.getByLabel('Parolă', { exact: true }).fill('Alta-parola-22');
   await p.locator('form').getByRole('button', { name: 'Intră în cont' }).click();
   await expect(p.locator('form').getByRole('alert')).toBeVisible();
+});
+
+test('confirmare și recuperare prin linkul implicit Supabase, în același browser și în altul', async ({ open }) => {
+  // Forma {{ .ConfirmationURL }}, singura disponibilă pe planul Free fără SMTP propriu.
+  const implicit = (link: string) => {
+    const u = new URL(link);
+    const type = u.searchParams.get('type') === 'recovery' ? 'recovery' : 'signup';
+    return `${readEnv('.env.local').NEXT_PUBLIC_SUPABASE_URL}/auth/v1/verify?token=${u.searchParams.get('token_hash')}&type=${type}&redirect_to=${encodeURIComponent(u.searchParams.get('next')!)}`;
+  };
+  const signup = async (p: Page, email: string) => {
+    await p.goto('/cont?next=%2Ffavorite');
+    await p.getByRole('button', { name: 'Cont nou' }).click();
+    await p.getByLabel('Prenume').fill('Sorin');
+    await p.getByLabel('E-mail', { exact: true }).fill(email);
+    await p.getByLabel('Parolă', { exact: true }).fill(PASS);
+    await p.getByLabel(/cel puțin 18 ani/).check();
+    await p.getByLabel(/^Accept/).check();
+    await p.getByRole('button', { name: 'Creează contul' }).click();
+    await expect(p.getByText('Am trimis un link la')).toBeVisible();
+    return implicit(await mail(email, /confirm/i));
+  };
+  const a = `implicit.${uuid().slice(0, 8)}@test.local`,
+    b = `implicit.${uuid().slice(0, 8)}@test.local`;
+  const p = await open(null, '/');
+  const link = await signup(p, a);
+  await p.goto(link);
+  await p.waitForURL(/\/favorite/);
+  // linkul folosit a doua oară
+  await p.goto(link);
+  await expect(p.getByRole('heading', { name: 'Linkul nu mai este valabil' })).toBeVisible();
+  // recuperare în același browser
+  await p.goto('/cont/recuperare');
+  await p.getByLabel('E-mailul contului').fill(a);
+  await p.getByRole('button', { name: 'Trimite linkul' }).click();
+  await expect(p.getByText('Dacă există un cont')).toBeVisible();
+  await p.goto(implicit(await mail(a, /parol/i)));
+  await p.waitForURL(/parola-noua/);
+  await expect(p.getByLabel('Parola nouă')).toBeVisible();
+  // înscriere pe un dispozitiv, confirmare pe altul
+  const q = await open(null, '/');
+  const other = await signup(q, b);
+  const r = await open(null, '/');
+  await r.goto(other);
+  await expect(r.getByRole('heading', { name: 'Adresa este confirmată' })).toBeVisible();
+  await r.getByRole('link', { name: 'Intră în cont' }).last().click();
+  await r.getByLabel('E-mail', { exact: true }).fill(b);
+  await r.getByLabel('Parolă', { exact: true }).fill(PASS);
+  await r.locator('form').getByRole('button', { name: 'Intră în cont' }).click();
+  await r.waitForURL(/\/favorite/);
 });
 
 test('T16 statistici reale: 2 finalizări, 270 lei, venit 0 lei', async ({ open, sql }) => {

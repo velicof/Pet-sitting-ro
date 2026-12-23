@@ -3,6 +3,7 @@ import Link from '@/components/link';
 import { useState } from 'react';
 import { Boot, Alert, useAction } from '@/components/ui';
 import { TERMS_VERSION } from '@/lib/config';
+import { confirmUrl } from '@/lib/domain';
 import { AppError, sb } from '@/lib/supabase-browser';
 /** Mesajele serviciului de autentificare, fără a dezvălui dacă o adresă are deja cont. */
 export function authError(e: { code?: string; message: string }) {
@@ -30,7 +31,7 @@ export function AuthForm({ next, google, fresh }: { next: string; google: boolea
   const [sent, setSent] = useState(false);
   const [show, setShow] = useState(false);
   const act = useAction();
-  const back = () => `${window.location.origin}${next}`;
+  const back = () => confirmUrl(window.location.origin, 'email', next);
   const submit = () =>
     act.run(async () => {
       const email = f.email.trim();

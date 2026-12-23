@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { count, lei, parseLei, petsSummary, priceLabel, safeNext, units } from '@/lib/domain';
+import { count, lei, parseLei, petsSummary, priceLabel, confirmUrl, finalNext, safeNext, units } from '@/lib/domain';
 import { addDays, complete, describe as say, expand, fmtDay, fmtInstant, isDay, isoWeekday } from '@/lib/dates';
 import { errorText } from '@/lib/errors';
 import { convert, readSearch, writeSearch } from '@/lib/search-params';
@@ -88,5 +88,10 @@ describe('adrese', () => {
     for (const x of ['//rau.example', '/\\rau.example', 'javascript:alert(1)', 'https://rau.example//altul']) expect(safeNext(x)).toBe('/panou');
     expect(safeNext('https://rau.example/panou')).toBe('/panou');
     expect(safeNext('/anunt/x?de=1')).toBe('/anunt/x?de=1');
+  });
+  it('linkul de confirmare duce la destinația inițială, fără bucle', () => {
+    expect(finalNext(confirmUrl('https://app.example', 'email', '/anunt/x?de=1&la=2'))).toBe('/anunt/x?de=1&la=2');
+    expect(finalNext(confirmUrl('https://app.example', 'email', '/cont/confirmare?tip=email'))).toBe('/panou');
+    expect(finalNext(confirmUrl('https://app.example', 'email', '//rau.example'))).toBe('/panou');
   });
 });

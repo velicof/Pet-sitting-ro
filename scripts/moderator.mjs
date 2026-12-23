@@ -2,14 +2,14 @@
 //   node scripts/moderator.mjs <e-mail> [moderator|admin|retrage]
 // Online: MODERATOR_DB_URL în terminal și --la-distanta.
 import pg from 'pg';
-import { localStack } from './lib.mjs';
+import { dbSsl, localStack } from './lib.mjs';
 const [email, role = 'moderator'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (!email || !['moderator', 'admin', 'retrage'].includes(role))
   throw new Error('Folosește: node scripts/moderator.mjs <e-mail> [moderator|admin|retrage]');
 const remote = process.argv.includes('--la-distanta');
 const url = remote ? process.env.MODERATOR_DB_URL : localStack().DB_URL;
 if (!url) throw new Error('Lipsește MODERATOR_DB_URL.');
-const c = new pg.Client({ connectionString: url, ssl: remote ? { rejectUnauthorized: false } : false });
+const c = new pg.Client({ connectionString: url, ssl: dbSsl(url) });
 await c.connect();
 const { rows } = await c.query(`select id from auth.users where lower(email) = lower($1) and email_confirmed_at is not null`, [email]);
 if (!rows[0]) throw new Error('Nu există un cont confirmat cu această adresă. Creează mai întâi contul din aplicație.');

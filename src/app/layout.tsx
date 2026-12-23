@@ -5,7 +5,7 @@ import '@fontsource-variable/bricolage-grotesque/index.css';
 import './globals.css';
 import { BottomNav, Header } from '@/components/chrome';
 import { SessionGuard } from '@/components/session';
-import { APP_NAME, IS_DEMO, SITE_URL } from '@/lib/config';
+import { APP_NAME, IS_DEMO, SITE_URL, SUPABASE_KEY, SUPABASE_URL } from '@/lib/config';
 import { getMe } from '@/lib/supabase-server';
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -20,6 +20,17 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: '#ffffff', width: 'device-width', initialScale: 1 };
 export default async function Layout({ children }: { children: React.ReactNode }) {
+  if (!SUPABASE_URL || !SUPABASE_KEY)
+    return (
+      <html lang="ro">
+        <body>
+          <main className="wrap-narrow py-12">
+            <h1 className="mb-3">{APP_NAME} se pregătește</h1>
+            <p>Aplicația este instalată, dar baza de date nu este conectată încă. Pașii sunt în docs/CONFIGURARE.md.</p>
+          </main>
+        </body>
+      </html>
+    );
   const me = await getMe();
   return (
     <html lang="ro">

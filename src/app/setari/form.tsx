@@ -6,6 +6,7 @@ import { PhotoButton, upload } from '@/components/photos';
 import { PlaceInput } from '@/components/place-input';
 import { leave } from '@/components/session';
 import { Alert, Avatar, useAction } from '@/components/ui';
+import { confirmUrl } from '@/lib/domain';
 import { call, sb } from '@/lib/supabase-browser';
 import type { Me } from '@/lib/types';
 import { authError } from '../cont/form';
@@ -154,7 +155,10 @@ export function Settings({ me, blocked }: { me: Me; blocked: { id: string; name:
           onSubmit={(e) => {
             e.preventDefault();
             mailAct.run(async () => {
-              const { error } = await sb().auth.updateUser({ email: email.trim() }, { emailRedirectTo: `${window.location.origin}/setari` });
+              const { error } = await sb().auth.updateUser(
+                { email: email.trim() },
+                { emailRedirectTo: confirmUrl(window.location.origin, 'email_change', '/setari') },
+              );
               if (error) throw authError(error);
               setEmail('');
               setOk('Am trimis câte un link la adresa veche și la cea nouă. Schimbarea se face după ce le confirmi pe amândouă.');
