@@ -6,7 +6,9 @@ Aplicația are nevoie de două servicii: un proiect Supabase dedicat, în Uniune
 
 Proiectul Vercel `pet-sitting-ro` există, este conectat la acest repository și are activă protecția „Vercel Authentication” pe toate adresele. Un push nu publică nimic automat (`vercel.json`). Ramura `preview` este cea din care se fac instalările de probă; `main` ar fi considerată producție.
 
-Mai rămâne conectarea bazei. De pe calculatorul titularului contului Supabase, din folderul proiectului:
+Baza online este instalată și conectată din 23 decembrie 2026. Variabilele sunt setate numai pentru Preview și nu conțin secrete; `WORKER_TOKEN` și `CRON_SECRET` lipsesc intenționat, fiindcă trimiterea e-mailurilor rulează numai în producție.
+
+Pentru alt proiect Supabase, de pe calculatorul titularului contului Supabase, din folderul proiectului:
 
 ```powershell
 npm.cmd run online -- REF_PROIECT https://ADRESA_PREVIEW --demo

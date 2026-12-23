@@ -5,7 +5,8 @@
 | Folosire | Verdict |
 |---|---|
 | Locală, cu date demo | **Gata de probă.** Verificată automat pe Linux, încă neîncercată pe un calculator cu Windows. |
-| Pilot privat | **Încă nu.** Lipsesc baza online, e-mailul propriu și răspunsurile juridice marcate „blocant”. |
+| Preview privat, cu conturi demo | **Gata de probă.** |
+| Pilot privat | **Încă nu.** Lipsesc e-mailul propriu și răspunsurile juridice marcate „blocant”. |
 | Producție | **Nu.** Nu este publicată și cere acordul explicit al proprietarului. |
 
 ## Ce funcționează
@@ -18,11 +19,13 @@ Rezultatele sunt în [raportul de teste](docs/RAPORT-TESTE.md), imaginile în [d
 
 https://pet-sitting-ro-git-preview-velicofs-projects.vercel.app
 
-Este protejat de autentificarea Vercel. Pornește, dar afișează „baza de date nu este conectată încă”.
+Este protejat de autentificarea Vercel și funcționează cu baza online din Frankfurt. Conturile demo sunt la `/demo`, iar parola lor comună este în Supabase, la Vault, cu numele `parola_demo`.
+
+Verificat online pe 23 decembrie 2026, cu două conturi demo: cazare de 270 lei și plimbare gratuită, ambele cu comision 0, mesaje în timp real, acordul ambelor părți și izolarea datelor față de un al treilea cont și de vizitatori.
 
 ## Următorul pas
 
-Conectarea bazei online, cu comanda `npm run online`, apoi importul fișierului `.env.online` în Vercel, numai pentru Preview, și Redeploy. Pașii sunt în [docs/CONFIGURARE.md](docs/CONFIGURARE.md). Comanda nu a fost încă rulată pe un cont real.
+Proba proprietarului, ca proprietar și ca îngrijitor. Pentru persoane din afara organizației Supabase lipsește serviciul de e-mail: fără el nu primesc linkul de confirmare a contului.
 
 ## Diferențe față de Rover
 

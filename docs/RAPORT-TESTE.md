@@ -35,12 +35,18 @@ Scenariul omis este ghidul de cinci minute pe desktop. Folosește conturile demo
 | T12 | Două ferestre, reconectare, e-mail oprit, predare, recenzii | trecut, și în WebKit |
 | T13 | „Rezervă din nou” la prețul actual, fără date vechi | trecut |
 | T14 | Localitate fără rezultate, fără diacritice, recuperare, export, ștergere | trecut |
-| T15 | Refacere de la zero, demo, restaurare, producție fără demo | **parțial**: pe preview s-a verificat numai pornirea, fiindcă baza online nu este conectată |
+| T15 | Refacere de la zero, demo, restaurare, producție fără demo, test de bază pe preview | trecut, cu proba online de mai jos |
 | T16 | Statistici: 2 finalizări, 270 lei, venit 0 lei, fără date de test | trecut |
 
 Drepturile de acces sunt testate cu conturi obișnuite și cheia publică. Accesul administrativ la baza locală este folosit doar pentru pregătirea datelor și pentru a citi rezultatul.
 
 Ecranele fiecărui rol sunt verificate automat la 360, 390, 768 și 1440 px: fără derulare laterală și fără abateri WCAG 2.2 AA detectate de axe. O unealtă automată nu găsește toate problemele de accesibilitate.
+
+## Proba online, 23 decembrie 2026
+
+Un scenariu, `tests/online/roluri.spec.ts`, rulat pe preview cu telefon simulat și două ferestre, plus un al treilea cont și un vizitator. **1 trecut, 0 eșuat.** A verificat: 270 lei și 0 lei, comision 0, mesaj primit fără reîncărcare, acordul ambelor părți, nicio eroare în consolă. Al treilea cont și vizitatorul nu au putut citi rezervarea, oferta, mesajele, detaliile de predare, jurnalul sau fotografia privată și nu au putut accepta în locul altcuiva.
+
+Paginile principale au răspuns în 0,4 până la 0,6 secunde.
 
 ## Viteză
 
@@ -67,6 +73,7 @@ Primele trei au fost găsite de verificarea completă anterioară, care avea 3 s
 
 - Un telefon fizic. S-au folosit dimensiuni și atingeri simulate.
 - Pornirea pe un calculator cu Windows. Comenzile și ghidul sunt pregătite pentru el, dar au rulat pe Linux.
-- `npm run online` într-un cont Supabase real și fluxurile de cont pe preview. Comanda a fost repetată după raport cu un cont simulat și baza locală: s-a găsit și reparat o eroare la pasul 4, apoi toate etapele au trecut, iar datele demo s-au instalat separat.
+- `npm run online` într-un cont real. Baza online a fost instalată din editorul SQL Supabase, cu aceleași migrații.
+- Crearea unui cont nou și recuperarea parolei pe preview, care cer primirea unui e-mail.
 - Livrarea e-mailurilor către o cutie reală. Local ajung în Mailpit.
 - Trafic simultan mare și un audit de securitate independent.

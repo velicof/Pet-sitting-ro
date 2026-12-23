@@ -20,7 +20,7 @@ export function DemoLogin() {
           Parola demo
         </label>
         <input id="dp" type="password" className="field sm:w-72" autoComplete="off" value={p} onChange={(e) => setP(e.target.value)} />
-        <p className="hint mt-1">O găsești în fișierul .env.demo creat la instalarea locală.</p>
+        <p className="hint mt-1">Local, este în fișierul .env.demo. În preview, este în Supabase, la Vault, cu numele parola_demo.</p>
       </div>
       <Alert>{act.error}</Alert>
       <ul className="space-y-2">
