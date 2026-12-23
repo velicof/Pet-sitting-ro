@@ -140,6 +140,7 @@ export function PetForm({ pet, quick = false, onSaved }: { pet?: Pet; quick?: bo
         save();
       }}
     >
+      {!quick && !pet && <p className="text-soft">Obligatorii sunt numele, specia și, la câini, greutatea. Restul îl poți completa oricând.</p>}
       <div className="grid gap-4 sm:grid-cols-2">
         {t('name', 'Nume', { max: 40, req: true })}
         <div>

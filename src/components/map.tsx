@@ -11,10 +11,12 @@ type Props = {
   active?: string | null;
   onPick?: (id: string) => void;
   circleKm?: number;
+  /** Pe telefon, cartela anunțului ales stă jos, deci punctul se mută deasupra ei. */
+  cardBelow?: boolean;
   className?: string;
 };
 /** Hartă proprie din limite administrative servite local; nicio poziție nu ajunge la un furnizor extern. */
-export default function ZoneMap({ center, county, zoom = 12, pins = [], active, onPick, circleKm, className = '' }: Props) {
+export default function ZoneMap({ center, county, zoom = 12, pins = [], active, onPick, circleKm, cardBelow, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LMap | null>(null);
   const marks = useRef(new Map<string, Marker>());
@@ -82,7 +84,13 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
           icon: L.divIcon({ className: 'map-pin', html: '', iconAnchor: [24, 14] }),
         }).addTo(m);
         el.getElement()!.textContent = p.text;
-        el.on('click', () => pick.current?.(p.id));
+        el.on('click', () => {
+          if (cardBelow) {
+            m.setView([p.lat, p.lon], m.getZoom(), { animate: false });
+            m.panBy([0, 140], { animate: false });
+          }
+          pick.current?.(p.id);
+        });
         store.set(p.id, el);
       }
       // Etichetele care s-ar suprapune coboară una sub alta, ca fiecare să poată fi atinsă.
@@ -115,7 +123,7 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
       map.current = null;
       store.clear();
     };
-  }, [center.lat, center.lon, county, zoom, circleKm, pinKey]);
+  }, [center.lat, center.lon, county, zoom, circleKm, cardBelow, pinKey]);
   useEffect(() => {
     marks.current.forEach((m, id) => m.getElement()?.classList.toggle('on', id === active));
   }, [active, pinKey]);

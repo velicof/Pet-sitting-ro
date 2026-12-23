@@ -2,7 +2,7 @@
 import dynamic from 'next/dynamic';
 import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { ListingCard } from '@/components/listing-card';
 import { SearchForm } from '@/components/search-form';
 import { Alert, Icon, Sheet, useAction } from '@/components/ui';
@@ -12,10 +12,24 @@ import { writeSearch, type Search } from '@/lib/search-params';
 import { sb } from '@/lib/supabase-browser';
 import type { SearchResult } from '@/lib/types';
 const ZoneMap = dynamic(() => import('@/components/map'), { ssr: false, loading: () => <div className="h-full bg-mist" /> });
+const WIDE = '(min-width: 64rem)';
+/** Harta laterală se montează numai pe ecran mare, ca telefonul să nu descarce o hartă pe care nu o arată. */
+const useWide = () =>
+  useSyncExternalStore(
+    (cb) => {
+      const q = matchMedia(WIDE);
+      q.addEventListener('change', cb);
+      return () => q.removeEventListener('change', cb);
+    },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  );
+
 export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: boolean }) {
   const router = useRouter();
   const [edit, setEdit] = useState(false);
   const [filters, setFilters] = useState(false);
+  const wide = useWide();
   const [map, setMap] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [cmp, setCmp] = useState<string[]>([]);
@@ -48,12 +62,13 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
       if (error && error.code !== '23505') throw new Error(error.message);
       setSaved(true);
     });
-  const mapEl = r.place && (
+  const mapEl = (cardBelow = false) => (
     <ZoneMap
+      cardBelow={cardBelow}
       className="h-full w-full"
-      center={r.place}
-      county={r.place.county}
-      zoom={r.place.kind === 'judet' ? 9 : 12}
+      center={r.place!}
+      county={r.place!.county}
+      zoom={r.place!.kind === 'judet' ? 9 : 12}
       pins={r.items.map((l) => ({
         id: l.id,
         lat: l.lat,
@@ -148,8 +163,8 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
             </details>
           )}
           {map && (
-            <div className="fixed inset-x-0 bottom-0 top-16 z-[12] isolate bg-paper lg:hidden">
-              {mapEl || <p className="p-6">Alege o localitate ca să vezi harta.</p>}
+            <div data-testid="harta-telefon" className="fixed inset-x-0 bottom-0 top-16 z-[12] isolate bg-paper lg:hidden [&_.leaflet-top]:top-10!">
+              {r.place ? mapEl(true) : <p className="p-6">Alege o localitate ca să vezi harta.</p>}
               {picked && (
                 <div className="absolute inset-x-3 bottom-36">
                   <ListingCard l={picked} href={`/anunt/${picked.slug}?${q}`} signed={signed} back={back} />
@@ -230,7 +245,7 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
         </div>
         <div className="hidden lg:block">
           <div className="sticky top-20 h-[calc(100dvh-7rem)] overflow-hidden rounded-card border border-line">
-            {mapEl || <p className="p-6 text-soft">Alege o localitate ca să vezi harta. Lista funcționează și fără ea.</p>}
+            {r.place ? wide && mapEl() : <p className="p-6 text-soft">Alege o localitate ca să vezi harta. Lista funcționează și fără ea.</p>}
           </div>
         </div>
       </div>

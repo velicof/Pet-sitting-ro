@@ -6,7 +6,6 @@ import {
   expect,
   idOf,
   listing,
-  login,
   nights,
   ok,
   openPanel,

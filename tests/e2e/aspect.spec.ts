@@ -173,6 +173,9 @@ test('imagini lente și texte lungi nu mută pagina', async ({ open }) => {
 
 test('@telefon harta acoperă lista, iar cartela aleasă se poate deschide', async ({ open }) => {
   const p = await open(null, cauta);
+  // telefonul nu încarcă harta până nu este cerută
+  await expect(p.getByTestId('anunt').first()).toBeVisible();
+  await expect(p.locator('.leaflet-container')).toHaveCount(0);
   await p.getByRole('button', { name: 'Hartă' }).click();
   const pin = p.locator('.map-pin[title*="Moghioroș"]');
   await pin.click();
@@ -184,9 +187,18 @@ test('@telefon harta acoperă lista, iar cartela aleasă se poate deschide', asy
     [b.x + 36, b.y, b.height],
   );
   expect(top).toBe(true);
-  await p
-    .getByRole('link', { name: /Parcul Moghioroș/ })
-    .last()
-    .click();
+  const panel = p.getByTestId('harta-telefon');
+  const card = panel.getByRole('link', { name: /Parcul Moghioroș/ });
+  await expect(card).toBeVisible();
+  // punctul ales rămâne vizibil deasupra cartelei, iar butonul de apropiere nu intră sub antet
+  const reachable = (sel: string) =>
+    panel.locator(sel).evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    });
+  expect(await reachable('.map-pin.on')).toBe(true);
+  expect(await reachable('.leaflet-control-zoom-in')).toBe(true);
+  if (process.env.CAPTURI) await p.screenshot({ path: `${process.env.CAPTURI}/harta-telefon.png` });
+  await card.click();
   await p.waitForURL(/anunt/);
 });
