@@ -1,0 +1,42 @@
+'use client';
+import { useState } from 'react';
+import { Alert, useAction } from '@/components/ui';
+import { sb } from '@/lib/supabase-browser';
+import { authError } from '../form';
+export default function Page() {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const act = useAction();
+  return (
+    <div className="mx-auto w-full max-w-md px-4 pt-8">
+      <h1 className="mb-4">Recuperează accesul</h1>
+      {sent ? (
+        <Alert tone="good">Dacă există un cont cu această adresă, vei primi un link pentru o parolă nouă. Verifică și dosarul Spam.</Alert>
+      ) : (
+        <form
+          noValidate
+          className="space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            act.run(async () => {
+              const { error } = await sb().auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/cont/parola-noua` });
+              if (error) throw authError(error);
+              setSent(true);
+            });
+          }}
+        >
+          <div>
+            <label className="label" htmlFor="email">
+              E-mailul contului
+            </label>
+            <input id="email" type="email" className="field" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <Alert>{act.error}</Alert>
+          <button className="btn btn-main w-full" disabled={act.busy || !email}>
+            Trimite linkul
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

@@ -294,6 +294,10 @@ begin
   delete from auth.users where id=me;
 end $$;
 
+-- Pentru sitemap: numai anunțuri aprobate ale membrilor reali.
+create function public.public_listing_urls() returns table(slug text, updated_at timestamptz) language sql stable security definer set search_path = '' as $$
+  select l.slug, l.updated_at from public.listings l join public.profiles p on p.id = l.owner_id where l.status = 'approved' and p.status = 'active' and not p.is_demo order by l.updated_at desc limit 40000 $$;
+
 -- RLS
 create policy places_read on public.places for select to anon, authenticated using (true);
 create function private.can_see_profile(p uuid) returns boolean language sql stable security definer set search_path = '' as $$
@@ -368,7 +372,7 @@ grant select on public.notifications to authenticated; grant update (read_at) on
 do $$ declare f record; begin
   for f in select p.oid::regprocedure sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname in ('public','private') and p.prokind = 'f' loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.proname in ('quote_listing','search_places','search_listings','get_listing','worker_claim_emails','worker_email_result','worker_maintenance') then execute format('grant execute on function %s to anon, authenticated', f.sig); end if;
+    if f.proname in ('quote_listing','search_places','search_listings','get_listing','public_listing_urls','worker_claim_emails','worker_email_result','worker_maintenance') then execute format('grant execute on function %s to anon, authenticated', f.sig); end if;
   end loop;
   for f in select p.oid::regprocedure sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.prokind = 'f' and p.proname not like 'worker%' loop
     execute format('grant execute on function %s to authenticated', f.sig); end loop;

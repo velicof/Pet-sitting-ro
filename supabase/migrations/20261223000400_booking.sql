@@ -56,12 +56,12 @@ begin
   if (select count(distinct id) from public.pets where id = any(p_ids) and owner_id = p_owner and archived_at is null) <> cardinality(p_ids) then perform private.fail('animal_invalid'); end if;
 end $$;
 
-create function private.add_proposal(b public.bookings, p_kind text, p_author uuid, p_schedule jsonb, p_pets uuid[], p_override jsonb, p_note text, p_key uuid, p_author_accepts boolean) returns public.proposals
-language plpgsql security definer set search_path = '' as $$
-declare l public.listings; q jsonb; v public.proposals; rq public.care_requests; i text; t jsonb; v_special jsonb;
+-- Tarifele aplicabile: cele curente din anunț la negociere, cele convenite la modificarea unei rezervări confirmate.
+create function private.booking_rates(b public.bookings, p_change boolean, out l public.listings, out v_special jsonb) language plpgsql stable security definer set search_path = '' as $$
+declare t jsonb;
 begin
   select * into l from public.listings where id = b.listing_id;
-  if p_kind = 'change' then
+  if p_change then
     -- Modificările se calculează cu tarifele convenite, nu cu cele actuale din profil.
     select rules_snapshot->'tariff' into t from public.proposals where booking_id = b.id and version = b.version;
     l.pricing_mode := t->>'mode'; l.base_price_bani := (t->>'base')::int; l.extra_pet_bani := (t->>'extra')::int; l.late_pickup_after := (t->>'late_after')::time; l.late_pickup_bani := (t->>'late')::int;
@@ -69,6 +69,13 @@ begin
   else
     select coalesce(jsonb_agg(jsonb_build_object('start_date',start_date,'end_date',end_date,'price_bani',price_bani,'label',label)),'[]') into v_special from public.listing_special_prices where listing_id = l.id;
   end if;
+end $$;
+
+create function private.add_proposal(b public.bookings, p_kind text, p_author uuid, p_schedule jsonb, p_pets uuid[], p_override jsonb, p_note text, p_key uuid, p_author_accepts boolean) returns public.proposals
+language plpgsql security definer set search_path = '' as $$
+declare l public.listings; q jsonb; v public.proposals; rq public.care_requests; i text; t jsonb; v_special jsonb; rr record;
+begin
+  select * into rr from private.booking_rates(b, p_kind = 'change'); l := rr.l; v_special := rr.v_special;
   t := jsonb_build_object('mode',l.pricing_mode,'base',l.base_price_bani,'extra',l.extra_pet_bani,'late_after',l.late_pickup_after,'late',l.late_pickup_bani,'dur',l.duration_min,'long_dur',l.long_duration_min,'long',l.long_price_bani,'specials',v_special);
   perform private.check_pets(b.owner_id, p_pets);
   i := private.fit_issue(l, private.pets_brief(p_pets)); if i is not null then perform private.fail(i); end if;
@@ -191,6 +198,26 @@ begin
   if p_override->>'mode' is null then perform private.fail('pret_invalid'); end if;
   i := private.availability_issue(me, r.service, r.schedule, cardinality(r.pet_ids)); if i is not null then perform private.fail(i); end if;
   return private.new_booking(p_key, l, r.owner_id, me, r.id, r.schedule, r.pet_ids, p_override, p_message, null, true);
+end $$;
+
+-- Previzualizare fără salvare: aceleași tarife și reguli ca la trimiterea propunerii.
+create function public.preview_proposal(p_booking uuid, p_schedule jsonb, p_pets uuid[], p_override jsonb default '{}') returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare b public.bookings; r record; o jsonb := coalesce(p_override,'{}'); q jsonb; i text;
+begin
+  select * into b from public.bookings where id = p_booking and auth.uid() in (owner_id, sitter_id); if b.id is null then perform private.fail('rezervare_inexistenta'); end if;
+  perform private.check_pets(b.owner_id, p_pets);
+  if b.status <> 'requested' and o = '{}'::jsonb then select override into o from public.proposals where booking_id = b.id and version = b.version; end if;
+  select * into r from private.booking_rates(b, b.status <> 'requested');
+  q := private.compute_quote(r.l, p_schedule, cardinality(p_pets), o, r.v_special);
+  i := coalesce(private.fit_issue(r.l, private.pets_brief(p_pets)), private.availability_issue(b.sitter_id, b.service, p_schedule, cardinality(p_pets), b.id));
+  return jsonb_build_object('quote', q, 'issue', i);
+end $$;
+create function public.preview_offer(p_request uuid, p_listing uuid, p_override jsonb) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare r public.care_requests; l public.listings;
+begin
+  select * into r from public.care_requests where id = p_request and status = 'open'; select * into l from public.listings where id = p_listing and owner_id = auth.uid() and status = 'approved' and service = r.service;
+  if r.id is null or l.id is null then perform private.fail('anunt_necesar'); end if;
+  return jsonb_build_object('quote', private.compute_quote(l, r.schedule, cardinality(r.pet_ids), p_override));
 end $$;
 
 create function public.propose(p_booking uuid, p_base int, p_schedule jsonb, p_pets uuid[], p_override jsonb, p_note text, p_key uuid) returns int language plpgsql security definer set search_path = '' as $$

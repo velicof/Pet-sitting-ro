@@ -1,0 +1,7 @@
+public/geo
+*.sql
+package-lock.json
+PROMPT.md
+.next
+supabase/config.jsonc
+*.md

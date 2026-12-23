@@ -28,6 +28,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
     "pg": "8.23.1",
+    "prettier": "3.10.3",
     "supabase": "3.8.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
@@ -40,6 +41,12 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:unit": "vitest run tests/unit",
-    "test:db": "vitest run tests/db"
+    "test:db": "vitest run tests/db",
+    "setup": "node scripts/setup.mjs",
+    "demo": "node scripts/demo/seed.mjs",
+    "demo:sterge": "node scripts/demo/seed.mjs --sterge"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
