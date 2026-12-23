@@ -72,11 +72,7 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
   return (
     <div className="wrap max-w-7xl pt-4">
       <h1 className="sr-only">Îngrijitori, {SERVICE[s.service].name}</h1>
-      <button
-        type="button"
-        onClick={() => setEdit(true)}
-        className="card flex w-full items-center gap-3 px-4 py-3 text-left hover:border-voronet"
-      >
+      <button type="button" onClick={() => setEdit(true)} className="card flex w-full items-center gap-3 px-4 py-3 text-left hover:border-voronet">
         <span className="sr-only">Modifică căutarea: </span>
         <Icon n="search" className="text-voronet" />
         <span className="min-w-0 flex-1">
@@ -152,7 +148,7 @@ export function Results({ s, r, signed }: { s: Search; r: SearchResult; signed: 
             </details>
           )}
           {map && (
-            <div className="fixed inset-x-0 bottom-0 top-16 z-10 bg-paper lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 top-16 z-[12] isolate bg-paper lg:hidden">
               {mapEl || <p className="p-6">Alege o localitate ca să vezi harta.</p>}
               {picked && (
                 <div className="absolute inset-x-3 bottom-36">

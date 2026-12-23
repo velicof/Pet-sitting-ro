@@ -45,6 +45,7 @@
     "setup": "node scripts/setup.mjs",
     "demo": "node scripts/demo/seed.mjs",
     "demo:sterge": "node scripts/demo/seed.mjs --sterge",
+    "verifica": "node scripts/verifica.mjs",
     "local": "node scripts/local.mjs",
     "opreste": "supabase stop",
     "copie": "node scripts/copie.mjs fa",

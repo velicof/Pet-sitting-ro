@@ -1,4 +1,27 @@
-import { accept, confirmed, day, DT, expect, idOf, listing, login, nights, ok, openPanel, people, pet, photo, pickDates, pickPlace, request, say, sendRequest, shift, tab, test } from './kit';
+import {
+  accept,
+  confirmed,
+  day,
+  DT,
+  expect,
+  idOf,
+  listing,
+  login,
+  nights,
+  ok,
+  openPanel,
+  people,
+  pet,
+  photo,
+  pickDates,
+  pickPlace,
+  request,
+  say,
+  sendRequest,
+  shift,
+  tab,
+  test,
+} from './kit';
 
 test('T01 anunț nou, moderare, pauză și reactivare', async ({ open, sql }) => {
   const [g, m] = await people(sql, 'Gazda', 'Moderator');
@@ -22,7 +45,10 @@ test('T01 anunț nou, moderare, pauză și reactivare', async ({ open, sql }) =>
   await p.getByLabel(/^Tarif pe noapte/).fill('90');
   await pas('Locul și fotografii');
   await pickPlace(p, 'drumul tab', /Drumul Taberei/);
-  await p.locator('input[type=file]').first().setInputFiles(await photo());
+  await p
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles(await photo());
   await expect(p.getByLabel('Descrierea fotografiei 1')).toBeVisible();
   await expect(p.getByText('Salvat', { exact: true })).toBeVisible();
   await pas('Verificare');
@@ -119,9 +145,15 @@ test('T02 @webkit cazare plătită: căutare, întâlnire, acord comun, 270 lei'
 test('T03 @webkit plimbare gratuită până la final, total 0', async ({ open, sql }) => {
   const [o, s] = await people(sql, 'Proprietar', 'Gazda');
   await pet(o, 'Rex');
-  const paid = await listing(s, sql, 'boarding'), free = await listing(s, sql, 'walking', { pricing_mode: 'GRATUIT', base_price_bani: null });
+  const paid = await listing(s, sql, 'boarding'),
+    free = await listing(s, sql, 'walking', { pricing_mode: 'GRATUIT', base_price_bani: null });
   const x = s.id.slice(0, 6);
-  await sql.query(`update public.listings set title = case when id = $1 then $3 else $4 end where id in ($1,$2)`, [paid, free, `Plătit ${x}`, `Gratuit ${x}`]);
+  await sql.query(`update public.listings set title = case when id = $1 then $3 else $4 end where id in ($1,$2)`, [
+    paid,
+    free,
+    `Plătit ${x}`,
+    `Gratuit ${x}`,
+  ]);
   const p = await open(o, `/cauta?s=walking&loc=${DT}`);
   await p.getByRole('button', { name: 'Doar gratuit' }).click();
   await p.waitForURL(/gratuit|free/);
@@ -140,6 +172,10 @@ test('T03 @webkit plimbare gratuită până la final, total 0', async ({ open, s
   await p.waitForURL(/\/rezervari\//);
   const id = idOf(p);
   const g = await open(s, `/rezervari/${id}`);
+  // regresie: la o ofertă gratuită opțiunea era neselectată în formularul de schimbare
+  await g.getByRole('button', { name: 'Schimbă oferta' }).click();
+  await expect(g.getByRole('dialog').getByLabel(/^Ajutor gratuit/)).toBeChecked();
+  await g.keyboard.press('Escape');
   await g.getByRole('button', { name: 'Confirmă rezervarea' }).click();
   await p.getByRole('button', { name: 'Confirmă rezervarea' }).click();
   await expect(p.getByText('Confirmată', { exact: true }).first()).toBeVisible();
@@ -172,7 +208,8 @@ test('T04 cerere cu buget deschis, două oferte private, o singură rezervare', 
   await p.getByRole('button', { name: 'Publică cererea' }).click();
   await p.waitForURL(/cereri\/[0-9a-f-]{36}/);
   const url = new URL(p.url()).pathname;
-  const pa = await open(a, url), pb = await open(b, url);
+  const pa = await open(a, url),
+    pb = await open(b, url);
   await expect(pa.locator('body')).not.toContainText('Rex');
   await pa.getByRole('button', { name: 'Trimite oferta' }).click();
   await pa.waitForURL(/rezervari/);
@@ -200,7 +237,12 @@ test('T05 „Doar gratuit” nu permite tarif', async ({ open, sql }) => {
   const [o, s] = await people(sql, 'Proprietar', 'Gazda');
   const d = await pet(o, 'Rex');
   await listing(s, sql, 'boarding');
-  const id = await ok<string>(o.c.rpc('create_care_request', { p_key: crypto.randomUUID(), p: { service: 'boarding', place_id: DT, radius_km: 5, schedule: nights(9, 2), pet_ids: [d], budget_mode: 'DOAR_GRATUIT' } }));
+  const id = await ok<string>(
+    o.c.rpc('create_care_request', {
+      p_key: crypto.randomUUID(),
+      p: { service: 'boarding', place_id: DT, radius_km: 5, schedule: nights(9, 2), pet_ids: [d], budget_mode: 'DOAR_GRATUIT' },
+    }),
+  );
   const p = await open(s, `/cereri/${id}`);
   await expect(p.getByText('Proprietarul caută numai ajutor gratuit.')).toBeVisible();
   await expect(p.getByLabel(/Tariful din anunțul meu/)).toHaveCount(0);
@@ -210,7 +252,15 @@ test('T05 „Doar gratuit” nu permite tarif', async ({ open, sql }) => {
   await expect(p.getByTestId('total').first()).toContainText('0 lei');
   await p.getByRole('button', { name: 'Schimbă oferta' }).click();
   await expect(p.getByRole('dialog').getByLabel(/Alt tarif|Contra cost/)).toHaveCount(0);
-  const { error } = await s.c.rpc('propose', { p_booking: idOf(p), p_base: 1, p_schedule: nights(9, 2), p_pets: [d], p_override: { mode: 'CU_TARIF', unit_bani: 5000, extra_pet_bani: 0 }, p_note: '', p_key: crypto.randomUUID() });
+  const { error } = await s.c.rpc('propose', {
+    p_booking: idOf(p),
+    p_base: 1,
+    p_schedule: nights(9, 2),
+    p_pets: [d],
+    p_override: { mode: 'CU_TARIF', unit_bani: 5000, extra_pet_bani: 0 },
+    p_note: '',
+    p_key: crypto.randomUUID(),
+  });
   expect(error?.message).toBe('doar_gratuit');
 });
 
@@ -220,7 +270,11 @@ test('T06 două animale și o noapte specială: 360 lei', async ({ open, sql }) 
   await pet(o, 'Bella');
   const l = await listing(s, sql, 'boarding', { extra_pet_bani: 2000 });
   await sql.query(`update public.sitter_settings set home_capacity = 3 where user_id = $1`, [s.id]);
-  await sql.query(`insert into public.listing_special_prices(listing_id,start_date,end_date,price_bani,label) values ($1,$2,$3,12000,'Sărbătoare')`, [l, day(21), day(22)]);
+  await sql.query(`insert into public.listing_special_prices(listing_id,start_date,end_date,price_bani,label) values ($1,$2,$3,12000,'Sărbătoare')`, [
+    l,
+    day(21),
+    day(22),
+  ]);
   const { rows } = await sql.query(`select slug from public.listings where id = $1`, [l]);
   const p = await open(o, `/anunt/${rows[0].slug}`);
   await openPanel(p);
@@ -242,12 +296,21 @@ test('T07 vizite 210 lei, 175 lei după eliminarea uneia', async ({ open, sql })
   const p = await open(o, `/anunt/${rows[0].slug}`);
   await openPanel(p);
   await pickDates(p, day(10), day(12));
-  if ((await p.getByLabel(/^Ora \d/).filter({ visible: true }).count()) < 2) await p.getByRole('button', { name: 'Încă o oră' }).filter({ visible: true }).click();
+  if (
+    (await p
+      .getByLabel(/^Ora \d/)
+      .filter({ visible: true })
+      .count()) < 2
+  )
+    await p.getByRole('button', { name: 'Încă o oră' }).filter({ visible: true }).click();
   await p.getByLabel(/^Miți/).filter({ visible: true }).check();
   const t = p.getByTestId('total').filter({ visible: true });
   await expect(t).toContainText('6 × 35 lei');
   await expect(t).toContainText('210 lei');
-  await p.getByRole('button', { name: /Vezi sau elimină/ }).filter({ visible: true }).click();
+  await p
+    .getByRole('button', { name: /Vezi sau elimină/ })
+    .filter({ visible: true })
+    .click();
   await p.locator('li input[type=checkbox]').filter({ visible: true }).nth(3).uncheck();
   await expect(t).toContainText('175 lei');
   await sendRequest(p);
@@ -261,7 +324,8 @@ test('T08 oferta schimbată anulează acordul; modificarea refuzată lasă origi
   const l = await listing(s, sql, 'boarding');
   const b = await ok<string>(request(o, l, nights(20, 3), [d]));
   await ok(accept(o, b)).catch(() => {});
-  const p = await open(o, `/rezervari/${b}`), g = await open(s, `/rezervari/${b}`);
+  const p = await open(o, `/rezervari/${b}`),
+    g = await open(s, `/rezervari/${b}`);
   await expect(p.getByTestId('pas')).toContainText('270 lei');
   await g.getByRole('button', { name: 'Schimbă oferta' }).click();
   const dlg = g.getByRole('dialog');
@@ -280,7 +344,10 @@ test('T08 oferta schimbată anulează acordul; modificarea refuzată lasă origi
   await p.reload();
   await expect(p.getByTestId('total').first()).toContainText('240 lei');
   await g.getByRole('button', { name: 'Propune o modificare' }).click();
-  await g.getByRole('dialog').getByLabel(/^Alt tarif/).check();
+  await g
+    .getByRole('dialog')
+    .getByLabel(/^Alt tarif/)
+    .check();
   await g.getByRole('dialog').getByLabel('Lei pe noapte').fill('100');
   await g.getByRole('dialog').getByRole('button', { name: 'Trimite propunerea' }).click();
   await expect(p.getByTestId('pas')).toContainText('300 lei');
@@ -293,13 +360,16 @@ test('T08 oferta schimbată anulează acordul; modificarea refuzată lasă origi
 
 test('T09 ultimul loc: un singur succes, anularea îl eliberează', async ({ open, sql }) => {
   const [o1, o2, s] = await people(sql, 'Paula', 'Petru', 'Gazda');
-  const d1 = await pet(o1, 'Rex'), d2 = await pet(o2, 'Max');
+  const d1 = await pet(o1, 'Rex'),
+    d2 = await pet(o2, 'Max');
   const l = await listing(s, sql, 'boarding');
   await sql.query(`update public.sitter_settings set home_capacity = 1 where user_id = $1`, [s.id]);
-  const b1 = await ok<string>(request(o1, l, nights(15, 2), [d1])), b2 = await ok<string>(request(o2, l, nights(15, 2), [d2]));
+  const b1 = await ok<string>(request(o1, l, nights(15, 2), [d1])),
+    b2 = await ok<string>(request(o2, l, nights(15, 2), [d2]));
   await ok(accept(s, b1));
   await ok(accept(s, b2));
-  const p1 = await open(o1, `/rezervari/${b1}`), p2 = await open(o2, `/rezervari/${b2}`);
+  const p1 = await open(o1, `/rezervari/${b1}`),
+    p2 = await open(o2, `/rezervari/${b2}`);
   await Promise.all([p1, p2].map((p) => p.getByRole('button', { name: 'Confirmă rezervarea' }).click()));
   await expect(async () => {
     const r = await sql.query(`select count(*) filter (where status='confirmed')::int n from public.bookings where id in ($1,$2)`, [b1, b2]);

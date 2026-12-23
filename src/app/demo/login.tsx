@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Alert, useAction } from '@/components/ui';
+import { Alert, Boot, useAction } from '@/components/ui';
 import { sb } from '@/lib/supabase-browser';
 import { authError } from '../cont/form';
 const P = [
@@ -14,7 +14,7 @@ export function DemoLogin() {
   const [p, setP] = useState('');
   const act = useAction();
   return (
-    <div className="space-y-4">
+    <Boot>
       <div>
         <label className="label" htmlFor="dp">
           Parola demo
@@ -45,6 +45,6 @@ export function DemoLogin() {
           </li>
         ))}
       </ul>
-    </div>
+    </Boot>
   );
 }

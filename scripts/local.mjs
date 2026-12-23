@@ -4,9 +4,14 @@ import { existsSync, statSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { readEnv, run } from './lib.mjs';
 run('node', ['scripts/setup.mjs']);
-const newest = (d) => Math.max(0, ...readdirSync(d, { withFileTypes: true }).map((e) => (e.isDirectory() ? newest(path.join(d, e.name)) : statSync(path.join(d, e.name)).mtimeMs)));
+const newest = (d) =>
+  Math.max(
+    0,
+    ...readdirSync(d, { withFileTypes: true }).map((e) => (e.isDirectory() ? newest(path.join(d, e.name)) : statSync(path.join(d, e.name)).mtimeMs)),
+  );
 const built = existsSync('.next/BUILD_ID') ? statSync('.next/BUILD_ID').mtimeMs : 0;
-if (built < Math.max(newest('src'), newest('public'), statSync('.env.local').mtimeMs, statSync('package.json').mtimeMs)) run('npx', ['next', 'build']);
+if (built < Math.max(newest('src'), newest('public'), statSync('.env.local').mtimeMs, statSync('package.json').mtimeMs))
+  run('npx', ['next', 'build']);
 const env = readEnv('.env.local');
 const port = new URL(env.NEXT_PUBLIC_SITE_URL).port || '3000';
 const app = spawn('npx', ['next', 'start', '-p', port], { stdio: 'inherit', shell: process.platform === 'win32' });

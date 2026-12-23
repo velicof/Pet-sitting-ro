@@ -27,12 +27,7 @@ export function ListingCard({
       {l.photo ? (
         // Imaginea nu dă înălțimea rândului, deci cardul nu se mișcă la încărcare.
         <div className="relative min-h-40 bg-haze">
-          <img
-            src={publicPhoto(l.photo, true)}
-            alt=""
-            loading={eager ? 'eager' : 'lazy'}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          <img src={publicPhoto(l.photo, true)} alt="" loading={eager ? 'eager' : 'lazy'} className="absolute inset-0 h-full w-full object-cover" />
         </div>
       ) : (
         <div className="grid min-h-40 place-items-center bg-haze text-voronet">

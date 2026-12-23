@@ -6,12 +6,47 @@ import type { Page } from '@playwright/test';
 
 const pass = () => readEnv('.env.demo').DEMO_PASSWORD;
 const cauta = `/cauta?s=boarding&loc=${DT}&de=${day(18)}&la=${day(21)}&animale=caine:mediu`;
-const PUBLIC = ['/', cauta, '/cauta?s=walking&gratuit=1', '/anunt/demo-mihai-boarding', '/cont', '/siguranta', '/reguli', '/ajutor', '/termeni', '/confidentialitate', '/cookies', '/surse-date', '/demo', '/nu-exista'];
+const PUBLIC = [
+  '/',
+  cauta,
+  '/cauta?s=walking&gratuit=1',
+  '/anunt/demo-mihai-boarding',
+  '/cont',
+  '/siguranta',
+  '/reguli',
+  '/ajutor',
+  '/termeni',
+  '/confidentialitate',
+  '/cookies',
+  '/surse-date',
+  '/demo',
+  '/nu-exista',
+];
 const ROLES: [string, string[]][] = [
   ['', PUBLIC],
-  ['ana', ['/panou', '/panou?vechi=1', '/animale', '/animale/nou', '/cereri', '/cereri/nou', '/notificari', '/setari', '/favorite', '/sesizari', '/anunt/demo-carmen-boarding', '@cerere', '@finalizata']],
+  [
+    'ana',
+    [
+      '/panou',
+      '/panou?vechi=1',
+      '/animale',
+      '/animale/nou',
+      '/cereri',
+      '/cereri/nou',
+      '/notificari',
+      '/setari',
+      '/favorite',
+      '/sesizari',
+      '/anunt/demo-carmen-boarding',
+      '@cerere',
+      '@finalizata',
+    ],
+  ],
   ['mihai', ['/panou?rol=ofer', '/anunturi', '/calendar', '@anunt', '@activa']],
-  ['moderator', ['/admin', '/admin?t=profiluri', '/admin?t=recenzii', '/admin?t=cazuri', '/admin?t=statistici&demo=1', '/admin?t=istoric', '/admin?t=erori']],
+  [
+    'moderator',
+    ['/admin', '/admin?t=profiluri', '/admin?t=recenzii', '/admin?t=cazuri', '/admin?t=statistici&demo=1', '/admin?t=istoric', '/admin?t=erori'],
+  ],
 ];
 /** Pagină cu id variabil: ajunge la ea ca un om, prin link. */
 async function visit(p: Page, u: string) {
@@ -36,7 +71,13 @@ for (const [who, pages] of ROLES)
     if (who) await login(p, `${who}@demo.invalid`, '/panou', pass());
     for (const u of pages) {
       await visit(p, u);
-      const name = `${who || 'vizitator'}-${u.replace(/\?.*(vechi|t|rol)=(\w+).*/, '-$2').replace(/\?.*/, '').replace(/[^a-z-]+/gi, '_').replace(/^_|_$/g, '') || 'acasa'}`;
+      const name = `${who || 'vizitator'}-${
+        u
+          .replace(/\?.*(vechi|t|rol)=(\w+).*/, '-$2')
+          .replace(/\?.*/, '')
+          .replace(/[^a-z-]+/gi, '_')
+          .replace(/^_|_$/g, '') || 'acasa'
+      }`;
       for (const w of info.project.name === 'desktop' ? [768, 1440] : [360, 390]) {
         await p.setViewportSize({ width: w, height: w < 500 ? 800 : 900 });
         await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60))));
@@ -48,7 +89,18 @@ for (const [who, pages] of ROLES)
         }
       }
       const a = await new AxeBuilder({ page: p as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-      expect.soft(a.violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} ${n.failureSummary?.slice(0, 160)}`).slice(0, 3).join(' | ')}`), u).toEqual([]);
+      expect
+        .soft(
+          a.violations.map(
+            (v) =>
+              `${v.id}: ${v.nodes
+                .map((n) => `${n.target} ${n.failureSummary?.slice(0, 160)}`)
+                .slice(0, 3)
+                .join(' | ')}`,
+          ),
+          u,
+        )
+        .toEqual([]);
     }
   });
 
@@ -99,14 +151,42 @@ test('imagini lente și texte lungi nu mută pagina', async ({ open }) => {
   await p.waitForLoadState('networkidle');
   const b = await card.boundingBox();
   expect(Math.abs(a!.y - b!.y)).toBeLessThan(2);
-  const cls = await p.evaluate(() => new Promise<number>((r) => {
-    let s = 0;
-    new PerformanceObserver((l) => {
-      for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) s += e.value;
-    }).observe({ type: 'layout-shift', buffered: true });
-    setTimeout(() => r(s), 300);
-  }));
+  const cls = await p.evaluate(
+    () =>
+      new Promise<number>((r) => {
+        let s = 0;
+        new PerformanceObserver((l) => {
+          for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) s += e.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => r(s), 300);
+      }),
+  );
   expect(cls).toBeLessThan(0.05);
-  await p.getByTestId('anunt').first().locator('h2,h3').first().evaluate((e) => (e.textContent = 'Foartelungfărăspații'.repeat(8)));
+  await p
+    .getByTestId('anunt')
+    .first()
+    .locator('h2,h3')
+    .first()
+    .evaluate((e) => (e.textContent = 'Foartelungfărăspații'.repeat(8)));
   expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('@telefon harta acoperă lista, iar cartela aleasă se poate deschide', async ({ open }) => {
+  const p = await open(null, cauta);
+  await p.getByRole('button', { name: 'Hartă' }).click();
+  const pin = p.locator('.map-pin[title*="Moghioroș"]');
+  await pin.click();
+  const box = p.getByRole('region', { name: 'Hartă cu zone aproximative' }).filter({ visible: true });
+  const b = (await box.boundingBox())!;
+  // regresie: inimile din listă se vedeau peste hartă
+  const top = await p.evaluate(
+    ([x, y, h]) => [0.15, 0.3, 0.45].every((k) => !!document.elementFromPoint(x, y + h * k)?.closest('[role=region]')),
+    [b.x + 36, b.y, b.height],
+  );
+  expect(top).toBe(true);
+  await p
+    .getByRole('link', { name: /Parcul Moghioroș/ })
+    .last()
+    .click();
+  await p.waitForURL(/anunt/);
 });

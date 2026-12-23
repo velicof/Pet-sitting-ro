@@ -7,6 +7,7 @@ const security = [
   { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
 ];
 const config: NextConfig = {
+  distDir: process.env.NEXT_DIST || '.next',
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {

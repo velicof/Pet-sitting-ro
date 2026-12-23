@@ -9,18 +9,16 @@ beforeAll(async () => {
   await sql.query(`insert into private.user_roles(user_id, role) values ($1,'moderator')`, [mod.id]);
   dog = await pet(o);
   await ok(
-    o.c
-      .from('pet_private')
-      .upsert({
-        pet_id: dog,
-        vet_name: 'Dr. Secret',
-        emergency_phone: '0711111111',
-        care_instructions: 'x',
-        restrictions: '',
-        allergies: '',
-        vet_phone: '',
-        emergency_name: '',
-      }),
+    o.c.from('pet_private').upsert({
+      pet_id: dog,
+      vet_name: 'Dr. Secret',
+      emergency_phone: '0711111111',
+      care_instructions: 'x',
+      restrictions: '',
+      allergies: '',
+      vet_phone: '',
+      emergency_name: '',
+    }),
   );
   l = await listing(s, sql, 'boarding', { max_pets: 1 });
   await ok(s.c.from('sitter_settings').update({ home_capacity: 3 }).eq('user_id', s.id));
@@ -74,7 +72,7 @@ describe('T10: acces privat', () => {
   it('blocarea oprește cererile noi în ambele sensuri', async () => {
     const lb = await listing(blocked, sql, 'boarding');
     expect(await code(request(o, lb, nights(40, 1), [dog]))).toBe('contact_blocat');
-    const r = await ok(o.c.rpc('search_listings', { p: { service: 'boarding', place_id: 900001, limit: 50 } }));
+    const r = await ok(o.c.rpc('search_listings', { p: { service: 'boarding', place_id: 900001, limit: 50, demo: true } }));
     expect(r.items.map((x: any) => x.id)).not.toContain(lb);
   });
   it('datele private se deschid după confirmare și se închid la anulare și la 48 h după finalizare', async () => {
@@ -214,7 +212,9 @@ describe('T11: roluri și moderare', () => {
     await ok(s.c.from('listing_photos').insert({ listing_id: id, path: `listing/${s.id}/a.webp` }));
     await ok(s.c.rpc('set_listing_status', { p_id: id, p_action: 'submit' }));
     const found = async () =>
-      (await ok(anon().rpc('search_listings', { p: { service: 'day_care', place_id: 900001, limit: 50 } }))).items.some((x: any) => x.id === id);
+      (await ok(anon().rpc('search_listings', { p: { service: 'day_care', place_id: 900001, limit: 50, demo: true } }))).items.some(
+        (x: any) => x.id === id,
+      );
     expect(await found()).toBe(false);
     await ok(mod.c.rpc('mod_listing', { p_id: id, p_decision: 'approve', p_reason: 'Complet' }));
     expect(await found()).toBe(true);
@@ -227,6 +227,14 @@ describe('T11: roluri și moderare', () => {
   });
 });
 describe('T14 și T16', () => {
+  it('conturile demo nu apar fără semnul mediului de test', async () => {
+    const f = async (demo: boolean) =>
+      (await ok(anon().rpc('search_listings', { p: { service: 'boarding', limit: 50, demo } }))).items.filter((x: any) => x.demo).length;
+    const g = await person(sql, 'Vizibil');
+    await listing(g, sql, 'boarding');
+    expect(await f(true)).toBeGreaterThan(0);
+    expect(await f(false)).toBe(0);
+  });
   it('începutul comun aduce cartierul și orașul înaintea satelor', async () => {
     const f = async (q: string) => (await ok(anon().rpc('search_places', { p_q: q }))).map((x: { label: string }) => x.label);
     expect((await f('ghenc'))[0]).toContain('Ghencea');

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Favorite } from '@/components/favorite';
 import { Report } from '@/components/report';
 import { Alert, Avatar, Badge, Icon, Rating } from '@/components/ui';
-import { APP_NAME, publicPhoto, SITE_URL } from '@/lib/config';
+import { APP_NAME, IS_DEMO, publicPhoto, SITE_URL } from '@/lib/config';
 import { CANCEL, count, lei, priceLabel, SERVICE, SIZE_SHORT, SPECIES } from '@/lib/domain';
 import { ago, fmtMonth, fmtShort, addDays, localDay, replyTime } from '@/lib/dates';
 import { readSearch, writeSearch } from '@/lib/search-params';
@@ -30,7 +30,7 @@ export default async function Page({ params, searchParams }: P) {
   const { slug } = await params;
   const raw = await searchParams;
   const [me, l] = await Promise.all([getMe(), rpc<ListingPage | null>('get_listing', { p_slug: slug })]);
-  if (!l || !l.place) notFound();
+  if (!l || !l.place || (l.sitter.demo && !IS_DEMO)) notFound();
   const s = readSearch({ ...raw, s: l.service });
   const st = l.sitter;
   const sv = SERVICE[l.service];

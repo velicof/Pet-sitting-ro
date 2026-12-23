@@ -106,7 +106,8 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
       m.on('zoomend', spread);
       setTimeout(() => !dead && spread(), 60);
       document.fonts.ready.then(() => !dead && spread());
-      if (list.length > 1) m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lon] as [number, number])).pad(0.15), { maxZoom: 13.5, animate: false });
+      if (list.length > 1)
+        m.fitBounds(L.latLngBounds(list.map((p) => [p.lat, p.lon] as [number, number])).pad(0.15), { maxZoom: 13.5, animate: false });
     })();
     return () => {
       dead = true;

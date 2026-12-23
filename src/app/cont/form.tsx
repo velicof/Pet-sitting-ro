@@ -1,7 +1,7 @@
 'use client';
 import Link from '@/components/link';
 import { useState } from 'react';
-import { Alert, useAction } from '@/components/ui';
+import { Boot, Alert, useAction } from '@/components/ui';
 import { TERMS_VERSION } from '@/lib/config';
 import { AppError, sb } from '@/lib/supabase-browser';
 /** Mesajele serviciului de autentificare, fără a dezvălui dacă o adresă are deja cont. */
@@ -144,90 +144,92 @@ export function AuthForm({ next, google, fresh }: { next: string; google: boolea
           submit();
         }}
       >
-        {neu && (
+        <Boot>
+          {neu && (
+            <div>
+              <label className="label" htmlFor="prenume">
+                Prenume
+              </label>
+              <input
+                id="prenume"
+                className="field"
+                autoComplete="given-name"
+                maxLength={40}
+                value={f.first_name}
+                onChange={(e) => setF({ ...f, first_name: e.target.value })}
+              />
+              <p className="hint mt-1">Este singurul nume pe care îl văd ceilalți.</p>
+            </div>
+          )}
           <div>
-            <label className="label" htmlFor="prenume">
-              Prenume
+            <label className="label" htmlFor="email">
+              E-mail
             </label>
             <input
-              id="prenume"
+              id="email"
+              type="email"
               className="field"
-              autoComplete="given-name"
-              maxLength={40}
-              value={f.first_name}
-              onChange={(e) => setF({ ...f, first_name: e.target.value })}
+              autoComplete="email"
+              value={f.email}
+              onChange={(e) => setF({ ...f, email: e.target.value })}
             />
-            <p className="hint mt-1">Este singurul nume pe care îl văd ceilalți.</p>
           </div>
-        )}
-        <div>
-          <label className="label" htmlFor="email">
-            E-mail
-          </label>
-          <input
-            id="email"
-            type="email"
-            className="field"
-            autoComplete="email"
-            value={f.email}
-            onChange={(e) => setF({ ...f, email: e.target.value })}
-          />
-        </div>
-        <div>
-          <label className="label" htmlFor="parola">
-            Parolă
-          </label>
-          <div className="relative">
-            <input
-              id="parola"
-              type={show ? 'text' : 'password'}
-              className="field pr-20"
-              autoComplete={neu ? 'new-password' : 'current-password'}
-              value={f.password}
-              onChange={(e) => setF({ ...f, password: e.target.value })}
-            />
-            <button
-              type="button"
-              className="absolute right-1 top-0 min-h-11 px-3 text-sm font-semibold text-voronet"
-              aria-pressed={show}
-              onClick={() => setShow(!show)}
-            >
-              {show ? 'Ascunde' : 'Arată'}
-            </button>
-          </div>
-          {neu && <p className="hint mt-1">Cel puțin 10 caractere.</p>}
-        </div>
-        {neu && (
           <div>
-            <label className="check">
-              <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
-              Declar că am cel puțin 18 ani
+            <label className="label" htmlFor="parola">
+              Parolă
             </label>
-            <label className="check">
-              <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
-              <span>
-                Accept{' '}
-                <Link className="link" href="/termeni" target="_blank">
-                  termenii
-                </Link>{' '}
-                și am citit{' '}
-                <Link className="link" href="/confidentialitate" target="_blank">
-                  politica de confidențialitate
-                </Link>
-              </span>
-            </label>
+            <div className="relative">
+              <input
+                id="parola"
+                type={show ? 'text' : 'password'}
+                className="field pr-20"
+                autoComplete={neu ? 'new-password' : 'current-password'}
+                value={f.password}
+                onChange={(e) => setF({ ...f, password: e.target.value })}
+              />
+              <button
+                type="button"
+                className="absolute right-1 top-0 min-h-11 px-3 text-sm font-semibold text-voronet"
+                aria-pressed={show}
+                onClick={() => setShow(!show)}
+              >
+                {show ? 'Ascunde' : 'Arată'}
+              </button>
+            </div>
+            {neu && <p className="hint mt-1">Cel puțin 10 caractere.</p>}
           </div>
-        )}
-        <Alert>{act.error}</Alert>
-        <button className="btn btn-main w-full" disabled={act.busy}>
-          {act.busy ? 'Un moment…' : neu ? 'Creează contul' : 'Intră în cont'}
-        </button>
-        {!neu && (
-          <Link className="link inline-block py-2" href="/cont/recuperare">
-            Ai uitat parola?
-          </Link>
-        )}
-        <p className="hint">Contul este gratuit. Același cont poate cere și oferi îngrijire.</p>
+          {neu && (
+            <div>
+              <label className="check">
+                <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                Declar că am cel puțin 18 ani
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                <span>
+                  Accept{' '}
+                  <Link className="link" href="/termeni" target="_blank">
+                    termenii
+                  </Link>{' '}
+                  și am citit{' '}
+                  <Link className="link" href="/confidentialitate" target="_blank">
+                    politica de confidențialitate
+                  </Link>
+                </span>
+              </label>
+            </div>
+          )}
+          <Alert>{act.error}</Alert>
+          <button className="btn btn-main w-full" disabled={act.busy}>
+            {act.busy ? 'Un moment…' : neu ? 'Creează contul' : 'Intră în cont'}
+          </button>
+          {!neu && (
+            <Link className="link inline-block py-2" href="/cont/recuperare">
+              Ai uitat parola?
+            </Link>
+          )}
+          <p className="hint">Contul este gratuit. Același cont poate cere și oferi îngrijire.</p>
+        </Boot>
       </form>
     </div>
   );

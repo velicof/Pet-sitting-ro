@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Alert, useAction } from '@/components/ui';
+import { Boot, Alert, useAction } from '@/components/ui';
 import { sb } from '@/lib/supabase-browser';
 import { authError } from '../form';
 export default function Page() {
@@ -25,16 +25,18 @@ export default function Page() {
             });
           }}
         >
-          <div>
-            <label className="label" htmlFor="email">
-              E-mailul contului
-            </label>
-            <input id="email" type="email" className="field" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-          <Alert>{act.error}</Alert>
-          <button className="btn btn-main w-full" disabled={act.busy || !email}>
-            Trimite linkul
-          </button>
+          <Boot>
+            <div>
+              <label className="label" htmlFor="email">
+                E-mailul contului
+              </label>
+              <input id="email" type="email" className="field" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <Alert>{act.error}</Alert>
+            <button className="btn btn-main w-full" disabled={act.busy || !email}>
+              Trimite linkul
+            </button>
+          </Boot>
         </form>
       )}
     </div>

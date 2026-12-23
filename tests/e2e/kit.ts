@@ -23,7 +23,15 @@ export const test = base.extend<Fx>({
     await run(async (p, path = '/panou') => {
       const { viewport, userAgent, deviceScaleFactor, isMobile, hasTouch } = info.project.use;
       const ctx = await (browser as Browser).newContext({
-        ...contextOptions, baseURL, viewport, userAgent, deviceScaleFactor, isMobile, hasTouch, locale: 'ro-RO', timezoneId: 'Europe/Bucharest',
+        ...contextOptions,
+        baseURL,
+        viewport,
+        userAgent,
+        deviceScaleFactor,
+        isMobile,
+        hasTouch,
+        locale: 'ro-RO',
+        timezoneId: 'Europe/Bucharest',
       });
       all.push(ctx);
       const page = await ctx.newPage();
@@ -32,7 +40,8 @@ export const test = base.extend<Fx>({
       page.on('pageerror', (e) => !cut(e.message) && errors.push(e.message));
       page.on('console', (m) => {
         if (cut(m.text())) return;
-        if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket/.test(m.text())) errors.push(m.text().slice(0, 400));
+        if (m.type() === 'error' && !/Failed to load resource|ERR_INTERNET_DISCONNECTED|WebSocket/.test(m.text()))
+          errors.push(m.text().slice(0, 400));
       });
       if (p) await login(page, p.email, path);
       else await page.goto(path);
@@ -86,9 +95,15 @@ export async function say(page: Page, text: string) {
 export const photo = async (color = '#e0a030') => ({
   name: 'poza.jpg',
   mimeType: 'image/jpeg',
-  buffer: await sharp({ create: { width: 1600, height: 1200, channels: 3, background: color } }).jpeg().toBuffer(),
+  buffer: await sharp({ create: { width: 1600, height: 1200, channels: 3, background: color } })
+    .jpeg()
+    .toBuffer(),
 });
 /** Mută rezervarea în timp, ca să putem parcurge predarea și finalul fără să așteptăm zile. */
 export const shift = (sql: Client, id: string, startInHours: number, endInHours: number) =>
-  sql.query(`update public.bookings set starts_at = now() + make_interval(hours => $2), ends_at = now() + make_interval(hours => $3) where id = $1`, [id, startInHours, endInHours]);
+  sql.query(`update public.bookings set starts_at = now() + make_interval(hours => $2), ends_at = now() + make_interval(hours => $3) where id = $1`, [
+    id,
+    startInHours,
+    endInHours,
+  ]);
 export const idOf = (page: Page) => page.url().match(/rezervari\/([0-9a-f-]{36})/)![1];

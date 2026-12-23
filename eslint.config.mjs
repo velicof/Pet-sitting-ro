@@ -6,5 +6,5 @@ export default defineConfig([
   ...nextTs,
   { rules: { '@next/next/no-img-element': 'off' } },
   { files: ['tests/**'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
-  globalIgnores(['.next/**', 'next-env.d.ts', 'public/sw.js', 'supabase/**', 'probe/**', 'test-results/**', 'playwright-report/**']),
+  globalIgnores(['.next/**', '.next-productie/**', 'next-env.d.ts', 'public/sw.js', 'supabase/**', 'probe/**', 'test-results/**', 'playwright-report/**']),
 ]);

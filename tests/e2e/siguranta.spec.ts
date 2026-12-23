@@ -1,4 +1,27 @@
-import { confirmed, day, DT, expect, idOf, listing, nights, ok, openPanel, PASS, people, pet, photo, pickDates, pickPlace, request, say, sendRequest, shift, tab, test, uuid } from './kit';
+import {
+  confirmed,
+  day,
+  DT,
+  expect,
+  idOf,
+  listing,
+  nights,
+  ok,
+  openPanel,
+  PASS,
+  people,
+  pet,
+  photo,
+  pickDates,
+  pickPlace,
+  request,
+  say,
+  sendRequest,
+  shift,
+  tab,
+  test,
+  uuid,
+} from './kit';
 import { readEnv } from '../../scripts/lib.mjs';
 
 const MAIL = 'http://127.0.0.1:54324/api/v1';
@@ -23,7 +46,10 @@ test('T10 terțul, persoana blocată și vizitatorul nu ajung la date private', 
   const p = await open(o, `/rezervari/${b}`);
   await expect(p.getByTestId('predare')).toContainText('Strada Secretă 7');
   await tab(p, 'Conversația');
-  await p.getByRole('region', { name: 'Conversație' }).locator('input[type=file]').setInputFiles(await photo('#3366aa'));
+  await p
+    .getByRole('region', { name: 'Conversație' })
+    .locator('input[type=file]')
+    .setInputFiles(await photo('#3366aa'));
   const img = p.getByTestId('mesaje').getByRole('img').last();
   await expect(img).toBeVisible();
   const src = (await img.getAttribute('src'))!;
@@ -57,7 +83,10 @@ test('T11 raport, decizie, istoric, suspendare și contestație', async ({ open,
   const { rows } = await sql.query(`select slug from public.listings where id = $1`, [l]);
   const semn = `Semn ${uuid().slice(0, 8)}`;
   const p = await open(o, `/anunt/${rows[0].slug}`);
-  await p.getByRole('button', { name: /^Raportează/ }).first().click();
+  await p
+    .getByRole('button', { name: /^Raportează/ })
+    .first()
+    .click();
   await p.getByLabel('Ce s-a întâmplat').fill(semn);
   await p.getByRole('button', { name: 'Trimite raportul' }).click();
   await expect(p.getByText('Raportul a ajuns la un moderator.')).toBeVisible();
@@ -98,7 +127,9 @@ test('T12 @webkit două ferestre, reconectare, e-mail oprit, predare, final, rec
   const b = await confirmed(o, s, l, nights(6, 2), [d]);
   await shift(sql, b, 2, 26);
   const url = `/rezervari/${b}`;
-  const p = await open(o, url), p2 = await open(o, url), g = await open(s, url);
+  const p = await open(o, url),
+    p2 = await open(o, url),
+    g = await open(s, url);
   await tab(p2, 'Conversația');
   await tab(g, 'Conversația');
   await say(p, 'Mesaj din prima fereastră');
@@ -129,7 +160,10 @@ test('T12 @webkit două ferestre, reconectare, e-mail oprit, predare, final, rec
   await g.getByRole('button', { name: 'Îngrijirea s-a încheiat' }).click();
   await p.getByRole('button', { name: 'Animalul este înapoi' }).click();
   await expect(p.getByText('Finalizată', { exact: true }).first()).toBeVisible();
-  for (const [x, t] of [[p, 'Totul a fost bine.'], [g, 'Proprietar punctual.']] as const) {
+  for (const [x, t] of [
+    [p, 'Totul a fost bine.'],
+    [g, 'Proprietar punctual.'],
+  ] as const) {
     await x.getByRole('radio', { name: '5 din 5' }).check({ force: true });
     await x.getByLabel('Câteva detalii').fill(t);
     await x.getByRole('button', { name: 'Trimite recenzia' }).click();
@@ -152,7 +186,7 @@ test('T14 localitate fără rezultate, fără diacritice, anunț retras, cerere 
   const p = await open(o, '/panou');
   await p.goto('/');
   await pickPlace(p, 'timisoara', /Timișoara/);
-  await pickPlace(p, 'sulina', /Sulina/);
+  await pickPlace(p, 'baile hercu', /Băile Herculane/);
   await p.getByRole('button', { name: 'Caută îngrijitori' }).click();
   await expect(p.getByText('Niciun rezultat pentru filtrele alese')).toBeVisible();
   await p.goto(`/anunt/${rows[0].slug}`);
@@ -167,7 +201,10 @@ test('T14 localitate fără rezultate, fără diacritice, anunț retras, cerere 
   await p.goto(`/rezervari/${b}`);
   await expect(p.getByText('Expirată', { exact: true }).first()).toBeVisible();
   await p.goto(`/animale/${d}`);
-  await p.locator('input[type=file]').first().setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('acesta nu este o imagine') });
+  await p
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('acesta nu este o imagine') });
   await p.getByRole('button', { name: 'Salvează animalul' }).click();
   await expect(p.locator('main').getByRole('alert')).toContainText(/fotografi|imagin/i);
 });
@@ -181,7 +218,10 @@ test('T14 cont nou din telefon, căutare păstrată, recuperare, ieșire, export
   await openPanel(p);
   await pickDates(p, day(8), day(10));
   await p.getByRole('button', { name: 'Câine', exact: true }).filter({ visible: true }).click();
-  await p.getByLabel(/^Mesaj pentru/).filter({ visible: true }).fill('Mesaj scris înainte de cont');
+  await p
+    .getByLabel(/^Mesaj pentru/)
+    .filter({ visible: true })
+    .fill('Mesaj scris înainte de cont');
   await p.getByRole('button', { name: 'Intră în cont și trimite' }).filter({ visible: true }).click();
   await p.waitForURL(/\/cont/);
   await p.getByRole('button', { name: 'Cont nou' }).click();
@@ -242,17 +282,23 @@ test('T16 statistici reale: 2 finalizări, 270 lei, venit 0 lei', async ({ open,
   const [o, s, m] = await people(sql, 'Proprietar', 'Gazda', 'Moderator');
   await sql.query(`insert into private.user_roles(user_id, role) values ($1,'admin')`, [m.id]);
   const d = await pet(o, 'Rex');
-  const l = await listing(s, sql, 'boarding'), f = await listing(s, sql, 'walking', { pricing_mode: 'GRATUIT', base_price_bani: null });
+  const l = await listing(s, sql, 'boarding'),
+    f = await listing(s, sql, 'walking', { pricing_mode: 'GRATUIT', base_price_bani: null });
   await sql.query(`update public.sitter_settings set home_capacity = 3 where user_id = $1`, [s.id]);
   const loc = (await sql.query(`select id from public.places where name = 'Sulina' limit 1`)).rows[0].id;
   await sql.query(`update public.listings set place_id = $2 where owner_id = $1`, [s.id, loc]);
   const read = async () => {
     const x = await open(m, '/admin?t=statistici&demo=1&judet=TL');
     const t = await x.getByTestId('statistici').innerText();
-    return { n: +t.match(/Finalizate\s+(\d+)/i)![1], v: +t.match(/finalizate\s+([\d.,]+)\s*lei/i)![1].replace('.', ''), p: t.match(/Venitul platformei\s+(\S+ lei)/i)![1] };
+    return {
+      n: +t.match(/Finalizate\s+(\d+)/i)![1],
+      v: +t.match(/finalizate\s+([\d.,]+)\s*lei/i)![1].replace('.', ''),
+      p: t.match(/Venitul platformei\s+(\S+ lei)/i)![1],
+    };
   };
   const before = await read();
-  const b1 = await confirmed(o, s, l, nights(6, 3), [d]), b2 = await confirmed(o, s, f, { from: day(12), to: day(12), times: ['10:00'], duration: 30 }, [d]);
+  const b1 = await confirmed(o, s, l, nights(6, 3), [d]),
+    b2 = await confirmed(o, s, f, { from: day(12), to: day(12), times: ['10:00'], duration: 30 }, [d]);
   await sql.query(`update public.listings set base_price_bani = 15000 where id = $1`, [l]);
   const b3 = await confirmed(o, s, l, nights(20, 1), [d]);
   for (const b of [b1, b2]) {
@@ -272,4 +318,9 @@ test('conturile demo se deschid din pagina Conturi demo', async ({ open }) => {
   await p.getByLabel('Parola demo').fill(readEnv('.env.demo').DEMO_PASSWORD);
   await p.getByRole('button', { name: /Mihai/ }).click();
   await p.waitForURL(/panou/);
+});
+
+test('formularul de autentificare așteaptă pornirea paginii', async ({ request: http }) => {
+  // regresie: textul scris înainte de pornire se pierdea, iar o trimitere timpurie ar fi pus parola în adresă
+  for (const u of ['/cont', '/cont/recuperare', '/']) expect(await (await http.get(u)).text()).toMatch(/<fieldset disabled=""[^>]*class="boot/);
 });

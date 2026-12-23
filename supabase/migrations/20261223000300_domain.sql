@@ -250,6 +250,7 @@ begin
     from public.listings l join public.places pp on pp.id = l.place_id
     join public.profiles pr on pr.id = l.owner_id and pr.status = 'active' join public.sitter_settings st on st.user_id = l.owner_id
     where l.status = 'approved' and l.service = v_service
+      and (coalesce((p->>'demo')::boolean,false) or not pr.is_demo) -- conturile demo apar doar în mediul de test
       and (pl.id is null or (pl.kind = 'judet' and pp.county_code = pl.county_code) or (pl.id = 179132 and pp.county_code = 'B')
         or (pl.kind <> 'judet' and (pp.id = pl.id or pp.parent_id = pl.id
           or private.distance_km(pl.lat, pl.lon, pp.lat, pp.lon) <= case when v_service in ('drop_in','walking','house_sitting') then greatest(v_radius, l.radius_km) else v_radius end)))

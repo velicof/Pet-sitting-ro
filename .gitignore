@@ -12,3 +12,4 @@ probe/tmp
 next-env.d.ts
 .vercel
 backups
+.next-productie

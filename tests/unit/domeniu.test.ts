@@ -24,7 +24,16 @@ describe('bani', () => {
 describe('limba română', () => {
   it('acordul numeralului', () => {
     const f: [string, string, string] = ['noapte', 'nopți', 'de nopți'];
-    expect([1, 2, 19, 20, 21, 101, 119, 120].map((n) => count(n, f))).toEqual(['1 noapte', '2 nopți', '19 nopți', '20 de nopți', '21 de nopți', '101 nopți', '119 nopți', '120 de nopți']);
+    expect([1, 2, 19, 20, 21, 101, 119, 120].map((n) => count(n, f))).toEqual([
+      '1 noapte',
+      '2 nopți',
+      '19 nopți',
+      '20 de nopți',
+      '21 de nopți',
+      '101 nopți',
+      '119 nopți',
+      '120 de nopți',
+    ]);
     expect(units('drop_in', 6)).toBe('6 vizite');
   });
   it('date cu săptămâna de luni și 24 de ore', () => {
@@ -40,7 +49,9 @@ describe('limba română', () => {
   });
   it('fiecare cod de eroare din baza de date are un mesaj', () => {
     const dir = 'supabase/migrations';
-    const codes = new Set(readdirSync(dir).flatMap((f) => [...readFileSync(`${dir}/${f}`, 'utf8').matchAll(/fail\('([a-z0-9_]+)'/g)].map((m) => m[1])));
+    const codes = new Set(
+      readdirSync(dir).flatMap((f) => [...readFileSync(`${dir}/${f}`, 'utf8').matchAll(/fail\('([a-z0-9_]+)'/g)].map((m) => m[1])),
+    );
     expect(codes.size).toBeGreaterThan(40);
     expect([...codes].filter((c) => errorText(c) === 'Ceva nu a mers. Încearcă din nou.')).toEqual([]);
   });

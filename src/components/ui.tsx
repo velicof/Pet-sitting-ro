@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { publicPhoto } from '@/lib/config';
 const P: Record<string, ReactNode> = {
   search: (
@@ -234,3 +234,18 @@ export const Spinner = ({ label = 'Se încarcă' }: { label?: string }) => (
     {label}…
   </p>
 );
+
+const none = () => () => undefined;
+/** Câmpurile devin active după pornirea paginii, altfel textul scris mai devreme pe un telefon lent s-ar pierde. */
+export function Boot({ children, className = 'space-y-4' }: { children: ReactNode; className?: string }) {
+  const ready = useSyncExternalStore(
+    none,
+    () => true,
+    () => false,
+  );
+  return (
+    <fieldset disabled={!ready} className={`boot min-w-0 ${className}`}>
+      {children}
+    </fieldset>
+  );
+}

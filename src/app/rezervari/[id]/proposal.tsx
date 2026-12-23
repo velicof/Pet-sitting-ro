@@ -111,11 +111,8 @@ function Editor({ b, base, myPets, onDone }: { b: Booking; base: Proposal; myPet
   const x0 = base.quote.lines.find((l) => l.code === 'extra_pet')?.unit_bani ?? b.listing.extra_pet_bani;
   const custom = 'unit_bani' in base.override;
   const [price, setPrice] = useState({
-    mode: (base.pricing_mode === 'GRATUIT' && base.override.mode === 'GRATUIT' && b.status === 'requested'
-      ? 'free'
-      : custom && b.status === 'requested'
-        ? 'paid'
-        : 'keep') as 'keep' | 'paid' | 'free',
+    mode: (base.pricing_mode === 'GRATUIT' && b.status === 'requested' ? 'free' : custom && b.status === 'requested' ? 'paid' : 'keep') as
+      'keep' | 'paid' | 'free',
     unit: first ? inLei(first.unit_bani) : b.listing.base_price_bani ? inLei(b.listing.base_price_bani) : '',
     extra: x0 ? inLei(x0) : '',
   });

@@ -57,7 +57,7 @@ export function PetsInput({ value, onChange, service }: { value: PetBrief[]; onC
             </button>
             <select
               aria-label="Adaugă alt animal mic"
-              className="chip w-auto pr-2"
+              className="chip w-auto"
               disabled={full}
               value=""
               onChange={(e) => e.target.value && add({ species: e.target.value as Species })}

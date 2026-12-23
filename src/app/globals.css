@@ -92,6 +92,9 @@
   .btn-main {
     @apply bg-voronet text-white;
   }
+  .boot:disabled .btn-main:disabled {
+    @apply bg-voronet text-white;
+  }
   .btn-main:not(:disabled):hover {
     @apply bg-voronet-deep;
   }
@@ -122,6 +125,14 @@
   }
   .field[aria-invalid='true'] {
     @apply border-rust;
+  }
+  select.field,
+  select.chip {
+    appearance: none;
+    background: var(--color-paper)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23161c33' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m1 1.500 5 5 5-5'/%3E%3C/svg%3E")
+      no-repeat right 0.75rem center;
+    padding-right: 2rem;
   }
   textarea.field {
     min-height: 6rem;
