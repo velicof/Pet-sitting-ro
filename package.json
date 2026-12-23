@@ -45,6 +45,7 @@
     "setup": "node scripts/setup.mjs",
     "demo": "node scripts/demo/seed.mjs",
     "demo:sterge": "node scripts/demo/seed.mjs --sterge",
+    "capturi": "node scripts/capturi.mjs",
     "verifica": "node scripts/verifica.mjs",
     "local": "node scripts/local.mjs",
     "online": "node scripts/online.mjs",
