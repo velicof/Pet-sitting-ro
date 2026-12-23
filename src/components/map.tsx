@@ -86,8 +86,10 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
         el.getElement()!.textContent = p.text;
         el.on('click', () => {
           if (cardBelow) {
-            m.setView([p.lat, p.lon], m.getZoom(), { animate: false });
-            m.panBy([0, 140], { animate: false });
+            // eticheta poate fi coborâtă față de punct, deci se centrează eticheta, în treimea de sus
+            const e = el.getElement()!.getBoundingClientRect(),
+              r = box.current!.getBoundingClientRect();
+            m.panBy([e.x + e.width / 2 - r.x - r.width / 2, e.y + e.height / 2 - r.y - r.height * 0.3], { animate: false });
           }
           pick.current?.(p.id);
         });
@@ -125,7 +127,10 @@ export default function ZoneMap({ center, county, zoom = 12, pins = [], active, 
     };
   }, [center.lat, center.lon, county, zoom, circleKm, cardBelow, pinKey]);
   useEffect(() => {
-    marks.current.forEach((m, id) => m.getElement()?.classList.toggle('on', id === active));
+    marks.current.forEach((m, id) => {
+      m.getElement()?.classList.toggle('on', id === active);
+      m.setZIndexOffset(id === active ? 1000 : 0);
+    });
   }, [active, pinKey]);
   return <div ref={box} role="region" aria-label="Hartă cu zone aproximative" className={className} />;
 }

@@ -119,7 +119,8 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
             <h2 className="mb-1">
               {change ? 'Propunere de modificare' : b.status === 'requested' ? `Oferta, versiunea ${b.version}` : 'Ce urmează'}
             </h2>
-            <p className="mb-3">
+            {/* Înălțime rezervată: butoanele nu se mută sub deget când cealaltă parte răspunde. */}
+            <p className={`mb-3 ${b.status === 'requested' ? 'min-h-[4.8rem] sm:min-h-[3.2rem]' : ''}`}>
               {change
                 ? mineOk
                   ? `Ai propus sau acceptat modificarea. Așteptăm răspunsul de la ${partner.first_name}. Până atunci rămâne valabilă rezervarea inițială.`

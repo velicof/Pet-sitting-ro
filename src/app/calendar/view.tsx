@@ -1,10 +1,11 @@
 'use client';
+import { Ago } from '@/components/ago';
 import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert, Badge, Icon, Sheet, useAction } from '@/components/ui';
 import { SERVICE, STATUS, type Service } from '@/lib/domain';
-import { addDays, ago, fmtLong, fmtMonth, isoWeekday, minToTime, timeToMin, TIMES, WEEKDAYS, WEEKDAYS_LONG } from '@/lib/dates';
+import { addDays, fmtLong, fmtMonth, isoWeekday, minToTime, timeToMin, TIMES, WEEKDAYS, WEEKDAYS_LONG } from '@/lib/dates';
 import { sb } from '@/lib/supabase-browser';
 export type Day = {
   day: string;
@@ -85,7 +86,9 @@ export function SitterCalendar({ month, now, days, week, confirmed }: { month: s
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1>Calendarul meu</h1>
-          <p className="text-soft">Același pentru toate serviciile tale. Actualizat {ago(confirmed)}.</p>
+          <p className="text-soft">
+            Același pentru toate serviciile tale. Actualizat <Ago at={confirmed} />.
+          </p>
         </div>
         <button
           type="button"

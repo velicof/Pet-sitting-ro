@@ -1,4 +1,5 @@
 'use client';
+import { Ago } from '@/components/ago';
 import Link from '@/components/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -6,7 +7,7 @@ import { Alert, Avatar, Badge, Sheet, useAction } from '@/components/ui';
 import { publicPhoto } from '@/lib/config';
 import { budgetText } from '@/components/request-card';
 import { lei, priceLabel, SERVICE, STATUS, type Service } from '@/lib/domain';
-import { ago, fmtInstant } from '@/lib/dates';
+import { fmtInstant } from '@/lib/dates';
 import { call } from '@/lib/supabase-browser';
 import type { Listing } from '@/lib/types';
 type Act = { label: string; tone?: 'danger' | 'main'; rpc: string; args: Record<string, unknown>; reasonKey?: string; preset?: string; min?: number };
@@ -118,7 +119,9 @@ export function Profiles({
             <div>
               <strong>{p.first_name}</strong> {p.demo && <Badge tone="info">demo</Badge>}{' '}
               {p.status === 'suspended' && <Badge tone="bad">Suspendat</Badge>}
-              <p className="text-soft">membru {ago(p.since)}</p>
+              <p className="text-soft">
+                membru <Ago at={p.since} />
+              </p>
             </div>
           </div>
           {p.bio && <p className="pre mt-2">{p.bio}</p>}
@@ -165,7 +168,7 @@ export function Requests({
         <li key={r.id} className="card p-4">
           <strong>{SERVICE[r.service].name}</strong> {r.status === 'hidden' && <Badge tone="off">Ascunsă</Badge>}
           <p className="text-soft">
-            {r.place}, {budgetText(r)}, {ago(r.created_at)}
+            {r.place}, {budgetText(r)}, <Ago at={r.created_at} />
           </p>
           <p className="pre">{r.description || 'Fără descriere'}</p>
           <Actions
@@ -257,7 +260,7 @@ export function Cases({ rows }: { rows: Case[] }) {
             </div>
             <p className="text-soft">
               despre {target[c.target_type]}
-              {c.target_id && ` ${c.target_id.slice(0, 8)}`}, trimis de {c.reporter}, {ago(c.created_at)}
+              {c.target_id && ` ${c.target_id.slice(0, 8)}`}, trimis de {c.reporter}, <Ago at={c.created_at} />
               {c.place && `, ${c.place}`}
             </p>
             {c.details && <p className="pre mt-1">{c.details}</p>}

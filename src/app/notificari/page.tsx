@@ -1,6 +1,6 @@
+import { Ago } from '@/components/ago';
 import Link from '@/components/link';
 import { Empty } from '@/components/ui';
-import { ago } from '@/lib/dates';
 import { requireMe, serverClient } from '@/lib/supabase-server';
 import { MarkAll } from './mark';
 export const metadata = { title: 'Notificări' };
@@ -35,7 +35,9 @@ export default async function Page() {
                     {!n.read_at && <span className="sr-only"> (necitită)</span>}
                   </strong>
                   <span className="block">{n.body}</span>
-                  <span className="hint">{ago(n.created_at)}</span>
+                  <span className="hint">
+                    <Ago at={n.created_at} />
+                  </span>
                 </span>
               </Link>
             </li>

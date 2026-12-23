@@ -1,0 +1,21 @@
+/** Numele în română ale evenimentelor din istoricul de moderare. */
+export const ACTION: Record<string, string> = {
+  listing_submit: 'Anunț trimis la verificare',
+  listing_approve: 'Anunț aprobat',
+  listing_reject: 'Modificări cerute la anunț',
+  listing_pause: 'Anunț pus pe pauză',
+  listing_resume: 'Anunț reluat',
+  listing_archive: 'Anunț arhivat',
+  listing_restore: 'Anunț restaurat',
+  user_approve_profile: 'Profil aprobat',
+  user_suspend: 'Cont suspendat',
+  user_restore: 'Cont reactivat',
+  case_in_review: 'Caz preluat',
+  case_resolved: 'Caz închis',
+  conversation_open: 'Conversație deschisă pentru un caz',
+  account_deleted: 'Cont șters de titular',
+  review_hide: 'Recenzie ascunsă',
+  review_restore: 'Recenzie afișată din nou',
+  request_hide: 'Cerere ascunsă',
+  request_restore: 'Cerere afișată din nou',
+};

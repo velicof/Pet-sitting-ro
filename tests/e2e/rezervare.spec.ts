@@ -141,6 +141,23 @@ test('T02 @webkit cazare plătită: căutare, întâlnire, acord comun, 270 lei'
   expect(r.rows[0]).toEqual({ status: 'confirmed', total_bani: 27000 });
 });
 
+test('@webkit butonul de confirmare nu se mută când confirmă cealaltă parte', async ({ open, sql }) => {
+  const [o, s] = await people(sql, 'Proprietar', 'Gazda');
+  const d = await pet(o, 'Rex');
+  const l = await listing(s, sql, 'boarding');
+  const b = await ok<string>(request(o, l, nights(20, 3), [d]));
+  const p = await open(o, `/rezervari/${b}`);
+  const btn = p.getByRole('button', { name: 'Confirmă rezervarea' });
+  await expect(btn).toBeVisible();
+  await p.waitForTimeout(1500);
+  const y = (await btn.boundingBox())!.y;
+  const { error } = await s.c.rpc('accept_proposal', { p_booking: b, p_version: 1 });
+  expect(error).toBeNull();
+  await expect(p.getByTestId('pas')).toContainText('Mai este nevoie de acordul tău');
+  // regresie: textul de deasupra se scurta, butonul fugea sub deget și apăsarea se pierdea
+  expect(Math.abs((await btn.boundingBox())!.y - y)).toBeLessThan(1);
+});
+
 test('T03 @webkit plimbare gratuită până la final, total 0', async ({ open, sql }) => {
   const [o, s] = await people(sql, 'Proprietar', 'Gazda');
   await pet(o, 'Rex');

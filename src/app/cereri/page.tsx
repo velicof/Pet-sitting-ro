@@ -1,8 +1,8 @@
+import { Ago } from '@/components/ago';
 import Link from '@/components/link';
 import { Badge, Empty } from '@/components/ui';
 import { RequestInfo } from '@/components/request-card';
 import { SERVICE } from '@/lib/domain';
-import { ago } from '@/lib/dates';
 import { getMe, rpc, serverClient } from '@/lib/supabase-server';
 import type { RequestBrief } from '@/lib/types';
 export const metadata = { title: 'Cereri de îngrijire' };
@@ -60,7 +60,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 <Link href={`/cereri/${c.id}`} className="card flex items-center justify-between gap-3 p-3 hover:border-voronet">
                   <span>
                     <strong className="block">{SERVICE[c.service].name}</strong>
-                    <span className="text-soft">publicată {ago(c.created_at)}</span>
+                    <span className="text-soft">
+                      publicată <Ago at={c.created_at} />
+                    </span>
                   </span>
                   <Badge tone={c.status === 'open' ? 'good' : 'off'}>{label[c.status]}</Badge>
                 </Link>
@@ -93,7 +95,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   </span>
                   <RequestInfo r={x} />
                   <span className="hint">
-                    la ~{String(x.km).replace('.', ',')} km, publicată {ago(x.created_at)}
+                    la ~{String(x.km).replace('.', ',')} km, publicată <Ago at={x.created_at} />
                   </span>
                 </Link>
               </li>

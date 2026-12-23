@@ -2,6 +2,7 @@ import Link from '@/components/link';
 import { COUNTIES } from '@/lib/counties';
 import { rpc } from '@/lib/supabase-server';
 import { Cases, Listings, Profiles, Requests, ReviewsQueue } from './queues';
+import { ACTION } from './istoric';
 import { Metrics, type M } from './metrics';
 import { addDays, today } from '@/lib/dates';
 import { fmtInstant } from '@/lib/dates';
@@ -129,9 +130,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           {(data as Audit[]).map((a) => (
             <li key={a.id} className="py-3">
               <p>
-                <strong>{a.action}</strong>{' '}
+                <strong>{ACTION[a.action] ?? a.action}</strong>{' '}
                 <span className="text-soft">
-                  {a.entity} {a.entity_id?.slice(0, 8)} · {a.actor ?? 'sistem'} · {fmtInstant(a.created_at)}
+                  nr. {a.entity_id?.slice(0, 8)} · {a.actor ?? 'sistem'} · {fmtInstant(a.created_at)}
                 </span>
               </p>
               {a.reason && <p>{a.reason}</p>}
