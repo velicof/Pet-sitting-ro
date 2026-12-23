@@ -73,9 +73,12 @@ const token = old.WORKER_TOKEN || randomBytes(24).toString('hex');
 const hash = createHash('sha256').update(token).digest('hex');
 writeFileSync(
   '.online/jeton.sql',
-  `insert into private.worker_tokens(name, token_hash) values ('worker', '${hash}') on conflict (name) do update set token_hash = excluded.token_hash;
-create extension if not exists pg_cron;
-select cron.schedule('intretinere', '*/5 * * * *', 'select private.maintenance()');\n`,
+  // O singură instrucțiune: CLI-ul refuză mai multe într-un fișier.
+  `do $$ begin
+  insert into private.worker_tokens(name, token_hash) values ('worker', '${hash}') on conflict (name) do update set token_hash = excluded.token_hash;
+  create extension if not exists pg_cron;
+  perform cron.schedule('intretinere', '*/5 * * * *', 'select private.maintenance()');
+end $$;\n`,
 );
 run('npx', ['supabase', 'db', 'query', `--remote=${ref}`, '--file', '.online/jeton.sql', '--yes']);
 const key = find(json(['projects', 'api-keys', `--remote=${ref}`]), (x) => /^sb_publishable_/.test(x.api_key ?? x.key ?? ''))[0];

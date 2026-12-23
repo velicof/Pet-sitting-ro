@@ -67,6 +67,6 @@ Primele trei au fost găsite de verificarea completă anterioară, care avea 3 s
 
 - Un telefon fizic. S-au folosit dimensiuni și atingeri simulate.
 - Pornirea pe un calculator cu Windows. Comenzile și ghidul sunt pregătite pentru el, dar au rulat pe Linux.
-- `npm run online` într-un cont Supabase real și fluxurile de cont pe preview.
+- `npm run online` într-un cont Supabase real și fluxurile de cont pe preview. Comanda a fost repetată după raport cu un cont simulat și baza locală: s-a găsit și reparat o eroare la pasul 4, apoi toate etapele au trecut, iar datele demo s-au instalat separat.
 - Livrarea e-mailurilor către o cutie reală. Local ajung în Mailpit.
 - Trafic simultan mare și un audit de securitate independent.
