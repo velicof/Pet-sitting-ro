@@ -1,21 +1,25 @@
 # Raport de teste
 
-Rulat pe 23 decembrie 2026, ora 16:41 (România), pe commitul `23f5185`, printr-o singură comandă pornită de la zero: `npm run verifica`. Oricine o poate repeta. După acest commit s-au adăugat numai documente, capturi și scriptul care le face.
+29 decembrie 2026, etapa 2. Versiunea testată: `0c1433c`.
 
 Mediu: Linux, Node 22.24.0, Next.js 16.5.3, React 19.3, Playwright 1.63.0 cu Chromium și WebKit, PostgreSQL din Supabase local în Docker.
 
-## Rezultat
+## Local
 
-| Etapă | Trecute | Eșuate | Omise |
-|---|---|---|---|
-| Teste unitare | 13 | 0 | 0 |
-| Teste SQL și drepturi de acces | 37 | 0 | 0 |
-| Scenarii în Chromium, telefon și desktop | 54 | 0 | 1 |
-| Scenarii în WebKit, motorul Safari | 8 | 0 | 0 |
+| Etapă | Trecute | Eșuate | Omise | Commit |
+|---|---|---|---|---|
+| Teste unitare | 13 | 0 | 0 | `4d814a4` |
+| Teste SQL și drepturi de acces | 39 | 0 | 0 | `4d814a4` |
+| Scenarii în Chromium, telefon și desktop | 59 | 0 | 0 | `0c1433c` |
+| Scenarii în WebKit, motorul Safari | 9 | 0 | 0 | `0c1433c` |
+| Parcursul complet și cele două oferte, telefon și desktop | 4 | 0 | 0 | `0c1433c` |
+| Același parcurs în WebKit, 360 px | 2 | 0 | 0 | `0c1433c` |
 
-Au trecut și instalarea curată, baza refăcută din migrații, ESLint, TypeScript, build-ul, pornirea, configurația de producție fără date demo, copia de siguranță restaurată într-o bază separată, proba cu 10.000 de anunțuri și `npm audit` cu 0 vulnerabilități.
+`npm run verifica`, pornit de la zero pe `4d814a4`, a trecut toate etapele, cu o excepție: 58 de scenarii Chromium trecute și unul eșuat, calendarul închis și redeschis repede de la tastatură. Era un defect real. După reparație testul a fost întărit cu cinci redeschideri și a trecut de 24 de ori din 24, apoi au fost reluate toate scenariile din browser. La prima reluare au căzut alte două, fiindcă anunțurile lăsate de teste împingeau anunțul căutat pe pagina a doua de rezultate; testele își arhivează acum anunțurile, iar reluarea completă a trecut 59 din 59. Între cele două commituri s-au schimbat numai dialogul comun și testele, deci etapele fără browser nu au fost repetate.
 
-Scenariul omis este ghidul de cinci minute pe desktop. Folosește conturile demo comune, deci rulează o singură dată, pe telefon, unde a trecut.
+Parcursul complet local a căzut o dată pe ambele formate după multe rulări, fiindcă Ana atinsese limita de 15 cereri pe oră. Contorul a fost golit numai în baza locală de test, limita a rămas neschimbată, iar reluarea a trecut.
+
+Au trecut și instalarea curată, baza refăcută din migrații, ESLint, TypeScript, build-ul, configurația de producție fără date demo, copia de siguranță restaurată separat, căutarea pe 10.000 de anunțuri și `npm audit` cu 0 vulnerabilități.
 
 ## Scenariile cerute
 
@@ -42,23 +46,53 @@ Drepturile de acces sunt testate cu conturi obișnuite și cheia publică. Acces
 
 Ecranele fiecărui rol sunt verificate automat la 360, 390, 768 și 1440 px: fără derulare laterală și fără abateri WCAG 2.2 AA detectate de axe. O unealtă automată nu găsește toate problemele de accesibilitate.
 
-## Proba online, 23 decembrie 2026
+## Online, pe preview, 29 decembrie 2026
 
-Un scenariu, `tests/online/roluri.spec.ts`, rulat pe preview cu telefon simulat și două ferestre, plus un al treilea cont și un vizitator. **1 trecut, 0 eșuat.** A verificat: 270 lei și 0 lei, comision 0, mesaj primit fără reîncărcare, acordul ambelor părți, nicio eroare în consolă. Al treilea cont și vizitatorul nu au putut citi rezervarea, oferta, mesajele, detaliile de predare, jurnalul sau fotografia privată și nu au putut accepta în locul altcuiva.
+Dispozitive simulate, sesiuni separate, fără schimbarea ceasului, fără stări modificate manual.
 
-Paginile principale au răspuns în 0,4 până la 0,6 secunde.
+| Scenariu | Telefon 390 px | Desktop 1440 px |
+|---|---|---|
+| Anunț, aprobare, cerere, mesaje, acord, predare, jurnal cu fotografie, final, recenzii, „Rezervă din nou”, anulare | trecut pe `0c1433c` | trecut pe `9d6505d` |
+| Cerere publică, oferte private de 0 și 50 lei, alegere, anulare | trecut pe `0c1433c` | trecut pe `9d6505d` |
+| 270 lei și 0 lei, acces refuzat unui al treilea cont și vizitatorilor | trecut pe 23 decembrie | trecut pe `9d6505d` |
+
+Prima rulare online a etapei a eșuat la afișarea jurnalului: noutatea sosită în timpul încărcării se pierdea. Defectul a fost reparat și are test propriu.
+
+Neconfirmat online, dar verificat local cu timp controlat sau cutie poștală locală: confirmarea contului și recuperarea parolei prin e-mail, publicarea unei recenzii singure după 14 zile, încheierea de către o singură parte după 48 de ore. Un cont nou încercat pe preview cu o adresă fictivă a fost refuzat de serviciul Supabase și nu a creat nimic.
+
+## Supabase Security Advisor
+
+0 erori, 54 de avertismente (64 înainte) și 2 informări. Nimic nu a fost ascuns, nicio politică nu a fost relaxată.
+
+| Cauză | Nr. | Impact și decizie |
+|---|---|---|
+| Funcții apelabile de utilizatori autentificați | 45 | Este API-ul aplicației. Fiecare funcție verifică utilizatorul, iar cele de administrare verifică rolul. Rămân. |
+| Funcții apelabile de vizitatori | 8 | Cinci sunt căutarea și anunțurile publice. Trei sunt pentru procesul programat și cer un secret. Rămân. |
+| Verificarea parolelor compromise | 1 | Disponibilă numai pe planul Supabase Pro. Rămâne dezactivată la buget 0. |
+| Tabele cu RLS fără politici (informare) | 2 | Accesul direct este interzis tuturor, intenționat. |
+
+Cele 10 dispărute: 7 funcții fără `search_path` fix și 3 funcții de proces retrase utilizatorilor autentificați. Drepturile au fost reverificate online cu vizitator, proprietar, îngrijitor și moderator.
 
 ## Viteză
 
 | Căutare pe 10.021 de anunțuri | Mediană | 95% sub |
 |---|---|---|
-| Drumul Taberei, 5 km, 3 nopți, 874 de rezultate | 397 ms | 479 ms |
-| Doar gratuit, 25 km, fără date | 27 ms | 35 ms |
-| Toată țara, după preț | 75 ms | 96 ms |
+| Drumul Taberei, 5 km, 3 nopți, 874 de rezultate | 304 ms | 370 ms |
+| Doar gratuit, 25 km, fără date | 30 ms | 37 ms |
+| Toată țara, după preț | 62 ms | 84 ms |
 
-Sunt timpi din baza locală, pe 4 nuclee, fără rețea. Prima încărcare transferă circa 326 KB pe pagina principală, 370 KB la căutare și 394 KB la anunț, măsurate în aceeași zi, înaintea ultimelor corecturi.
+Sunt timpi din baza locală, pe 4 nuclee, fără rețea. Prima încărcare transferă circa 326 KB pe pagina principală, 370 KB la căutare și 394 KB la anunț, măsurate pe 23 decembrie.
 
-## Defecte găsite la probe și reparate
+## Defecte reparate în etapa 2
+
+- Oferta la o cerere publică era refuzată când îngrijitorul avea altă durată în anunț.
+- Noutățile sosite între încărcare și conectarea în timp real nu apăreau.
+- O rezervare nepredată la timp avea un buton care dădea eroare.
+- Calendarul închis și redeschis foarte repede putea rămâne închis.
+
+Fiecare are test de regresie.
+
+## Defecte reparate pe 23 decembrie
 
 - Butonul „Confirmă rezervarea” se muta cu 24 px când răspundea cealaltă parte, iar o apăsare se putea pierde. După reparare, apăsarea nu s-a mai pierdut în 20 de repetări în WebKit. Trei dintre acele repetări au căzut din alt motiv: testele creaseră peste 24 de anunțuri și cel căutat era pe pagina a doua.
 - Punctul ales pe hartă putea rămâne sub cartelă sau sub alt punct.
@@ -74,6 +108,6 @@ Primele trei au fost găsite de verificarea completă anterioară, care avea 3 s
 - Un telefon fizic. S-au folosit dimensiuni și atingeri simulate.
 - Pornirea pe un calculator cu Windows. Comenzile și ghidul sunt pregătite pentru el, dar au rulat pe Linux.
 - `npm run online` într-un cont real. Baza online a fost instalată din editorul SQL Supabase, cu aceleași migrații.
-- Crearea unui cont nou și recuperarea parolei pe preview, care cer primirea unui e-mail.
+- Confirmarea unui cont nou și recuperarea parolei pe preview, care cer primirea unui e-mail.
 - Livrarea e-mailurilor către o cutie reală. Local ajung în Mailpit.
 - Trafic simultan mare și un audit de securitate independent.

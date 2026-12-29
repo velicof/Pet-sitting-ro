@@ -34,15 +34,21 @@ Oprire: `Ctrl+C`, apoi `npm.cmd run opreste`. Datele rămân. Următoarea pornir
 
 ## Cinci minute de probă
 
-Folosește două ferestre, una normală și una privată (Ctrl+Shift+N), ca să fii simultan proprietar și îngrijitor.
+Folosește două ferestre, una normală și una privată (Ctrl+Shift+N), ca să fii simultan proprietar și îngrijitor. Intri din `/demo`: Ana în prima, Mihai în a doua.
 
-1. **Contra cost.** În prima fereastră intră ca Ana. Alege Cazare, „Drumul Taberei”, trei nopți de peste aproximativ două săptămâni și Câine. Deschide anunțul lui Mihai de lângă Parcul Moghioroș: 90 lei pe noapte, 270 lei în total. Trimite cererea.
-2. În fereastra privată intră ca Mihai. Deschide cererea, scrie-i Anei și confirmă. Confirmă apoi și ca Ana. Rezervarea devine valabilă, cu comision 0 lei.
-3. **Gratuit.** Ca Ana, alege Plimbări, „Drumul Taberei”, ziua de mâine, apoi „Doar gratuit”. Trimite-i cererea lui Mihai și confirmați amândoi. Totalul este 0 lei.
-4. Ca Mihai apasă „Am primit animalul”, adaugă ceva în jurnal și încheie. Ca Ana confirmă că animalul este înapoi și lasă o recenzie. Predarea se deschide cu cel mult 24 de ore înainte de începere.
-5. Intră ca moderator ca să vezi anunțurile de aprobat, sesizările și statisticile.
+1. **Cererea.** Ca Ana, alege Plimbări, „Drumul Taberei” și Câine, apoi o oră din următoarele 24 de ore, dar la cel puțin 2 ore de acum. Apasă „Doar gratuit”, deschide anunțul lui Mihai și trimite cererea pentru Bruno. Totalul este 0 lei.
+2. **Acordul.** Ca Mihai, deschide cererea, scrie-i Anei și confirmă. Confirmă și ca Ana.
+3. **Predarea și jurnalul.** Ca Mihai, apasă „Am primit animalul” și adaugă în jurnal o notă și o fotografie. Se văd imediat la Ana. Încheie îngrijirea, apoi confirmă ca Ana cu „Animalul este înapoi”.
+4. **Recenziile.** Lasă câte una din ambele conturi. Devin vizibile după ce au scris amândoi sau după 14 zile.
+5. **A doua rezervare.** Ca Ana, apasă „Rezervă din nou”, alege alte date și trimite. Poți anula cererea la sfârșit, ca să eliberezi intervalul.
 
-Exact acești pași sunt verificați automat în `tests/e2e/ghid.spec.ts`, mai puțin recenzia, care are testul ei.
+**Contra cost.** Ca Ana, alege Cazare, „Drumul Taberei”, Câine și trei nopți. La Mihai, lângă Parcul Moghioroș, sunt 3 × 90 = 270 lei, comision 0. Nopțile de 16 și 17 ianuarie 2027 au în datele demo un tarif special de 120 lei.
+
+**Două oferte.** Ca Ana, publică o cerere de vizite pentru Miți, la două săptămâni distanță. Răspunde ca Elena, gratuit, apoi ca Simona, contra cost. Ana le vede pe amândouă și alege una; îngrijitorii nu își văd ofertele între ei.
+
+Contul de moderator arată anunțurile de aprobat, sesizările și statisticile.
+
+Primele rezervări, gratuită și contra cost, sunt verificate automat în `tests/e2e/ghid.spec.ts`, iar parcursul complet și cele două oferte în `tests/online/ciclu.spec.ts`.
 
 ## Dacă ceva nu pornește
 

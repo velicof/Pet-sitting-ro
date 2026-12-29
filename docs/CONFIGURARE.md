@@ -50,6 +50,13 @@ Serviciul inclus în Supabase trimite numai către membrii organizației Supabas
 - Supabase, Authentication, SMTP: confirmarea contului și recuperarea parolei. Pe planul Free, proiectele create după 3 iunie 2026 pot folosi șabloanele românești din `supabase/templates` numai după configurarea SMTP. Până atunci mesajele sunt cele implicite, în engleză. Aplicația acceptă ambele forme de link.
 - Vercel, `SMTP_URL` (de forma `smtps://utilizator:parola@server:465`) și `MAIL_FROM`: notificările despre rezervări.
 
+Variante fără cost, verificate pe 29 decembrie 2026:
+
+- **Pentru proba proprietarului:** un cont nou pe preview, creat cu adresa unui membru al organizației Supabase, poate primi mesajul de confirmare prin serviciul inclus. Limita de 2 mesaje pe oră este comună cu recuperarea parolei.
+- **Pentru pilot:** [Brevo](https://www.brevo.com/free-smtp-server) are un plan gratuit de 300 de e-mailuri pe zi, fără card, și cere un domeniu verificat. Fără cost suplimentar rămâne numai dacă există deja un domeniu; altfel domeniul se plătește anual. Verificarea adaugă înregistrări DNS, deci se face numai cu acordul proprietarului domeniului. Datele SMTP se introduc direct în [Supabase](https://supabase.com/docs/guides/auth/auth-smtp), nu în chat sau în repository.
+
+Confirmarea adresei de e-mail rămâne activă în toate variantele.
+
 Fără SMTP, notificările rămân vizibile în aplicație, iar mesajele așteaptă în coadă.
 
 ## Procesul programat
@@ -63,3 +70,7 @@ Fără SMTP, notificările rămân vizibile în aplicație, iar mesajele așteap
 3. În Vercel pune `NEXT_PUBLIC_GOOGLE_AUTH=1` și fă Redeploy.
 
 Butonul rămâne ascuns până atunci. Vârsta minimă se cere separat la prima acțiune.
+
+## Testele online
+
+`playwright.online.config.ts` rulează parcursul complet pe preview, cu conturile demo. Citește parola din `.env.online`, un fișier ignorat de Git; `npm run verifica` reface `.env.demo` numai pentru baza locală. Testele își creează anunțul propriu, îl arhivează la final și nu ocupă calendarul conturilor demo.
