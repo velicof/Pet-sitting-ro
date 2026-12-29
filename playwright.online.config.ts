@@ -19,6 +19,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'telefon', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    { name: 'safari-360', use: { ...devices['iPhone 13'], viewport: { width: 360, height: 740 } } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
 });

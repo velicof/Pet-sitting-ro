@@ -29,6 +29,7 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
   const start = Date.parse(b.starts_at);
   const soon = now > start - 864e5;
   // După trei zile de la final baza nu mai acceptă predarea; oferim ieșirea, nu un buton care dă eroare.
+  const toReview = b.status === 'completed' && !b.reviews.some((r) => r.author === me);
   const missed = b.status === 'confirmed' && now > Date.parse(b.ends_at) + 3 * 864e5;
   const current = b.proposals.find((p) => p.version === b.version)!;
   const change = b.status !== 'requested' ? b.proposals.find((p) => p.kind === 'change' && p.status === 'active') : undefined;
@@ -82,7 +83,7 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
             : otherFinished
               ? `${partner.first_name} a marcat îngrijirea ca încheiată. Confirmă și tu.`
               : own
-                ? 'Animalul este în grija lor. Urmărești noutățile în jurnal.'
+                ? `${partner.first_name} are grijă de animal. Urmărești noutățile în jurnal.`
                 : 'Notează în jurnal ce s-a întâmplat. Proprietarul vede imediat.'
           : b.status === 'completed'
             ? 'Îngrijirea s-a încheiat. Lasă o recenzie și păstrează legătura pentru data viitoare.'
@@ -236,6 +237,9 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
               <Alert>{dlg === '' && act.error}</Alert>
             </div>
           </section>
+          {/* Pasul curent stă imediat sub „Ce urmează”: jurnalul cât durează îngrijirea, recenzia după final. */}
+          {toReview && <Reviews b={b} me={me} done={done} />}
+          {b.status === 'in_progress' && <Journal b={b} me={me} done={done} />}
           {b.status !== 'requested' && ['confirmed', 'in_progress', 'completed'].includes(b.status) && (
             <section className="card p-4">
               <h2 className="mb-2">Înțelegerea confirmată</h2>
@@ -267,11 +271,11 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
               </ul>
             </section>
           )}
-          <Journal b={b} me={me} done={done} />
+          {b.status !== 'in_progress' && <Journal b={b} me={me} done={done} />}
           <Handover b={b} me={me} done={done} />
           <PetsBrief b={b} />
           <Meeting b={b} me={me} done={done} />
-          <Reviews b={b} me={me} done={done} />
+          {!toReview && <Reviews b={b} me={me} done={done} />}
           {b.proposals.length > 1 && (
             <details className="card p-4">
               <summary className="font-semibold">Istoricul versiunilor ({b.proposals.length})</summary>
