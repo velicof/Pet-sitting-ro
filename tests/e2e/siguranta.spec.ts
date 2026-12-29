@@ -179,6 +179,37 @@ test('T12 @webkit două ferestre, reconectare, e-mail oprit, predare, final, rec
   expect(bad.status()).toBe(401);
 });
 
+test('@webkit ce se schimbă înainte de conectarea în timp real apare fără reîncărcare', async ({ open, sql }) => {
+  const [o, s] = await people(sql, 'Proprietar', 'Gazda');
+  const b = await confirmed(o, s, await listing(s, sql, 'boarding'), nights(6, 2), [await pet(o, 'Rex')]);
+  await shift(sql, b, 2, 26);
+  await ok(s.c.rpc('start_care', { p_booking: b }));
+  const p = await open(o, '/panou');
+  let go = () => {};
+  const gate = new Promise<void>((r) => (go = r));
+  await p.routeWebSocket(/realtime/, async (ws) => {
+    await gate;
+    ws.connectToServer();
+  });
+  await p.goto(`/rezervari/${b}`);
+  await expect(p.getByText('În desfășurare').first()).toBeVisible();
+  await ok(s.c.rpc('add_care_entry', { p_booking: b, p_key: crypto.randomUUID(), p_kind: 'plimbare', p_note: 'Notă din interval' }));
+  await expect(p.getByTestId('jurnal')).not.toContainText('Notă din interval');
+  go();
+  await expect(p.getByTestId('jurnal')).toContainText('Notă din interval');
+});
+test('rezervarea nepredată la timp oferă ieșirea, nu un buton care dă eroare', async ({ open, sql }) => {
+  const [o, s] = await people(sql, 'Proprietar', 'Gazda');
+  const b = await confirmed(o, s, await listing(s, sql, 'boarding'), nights(6, 2), [await pet(o, 'Rex')]);
+  await shift(sql, b, -120, -96);
+  const g = await open(s, `/rezervari/${b}`);
+  await expect(g.getByTestId('pas')).toContainText('Perioada a trecut');
+  await expect(g.getByRole('button', { name: 'Am primit animalul' })).toHaveCount(0);
+  await g.getByRole('button', { name: 'Închide rezervarea' }).click();
+  await g.getByLabel('Motivul').fill('Nu ne-am mai întâlnit.');
+  await g.getByRole('dialog').getByRole('button', { name: 'Anulează rezervarea' }).click();
+  await expect(g.getByText('Anulată', { exact: true }).first()).toBeVisible();
+});
 test('T14 localitate fără rezultate, fără diacritice, anunț retras, cerere expirată, fișier greșit', async ({ open, sql }) => {
   const [o, s] = await people(sql, 'Proprietar', 'Gazda');
   const d = await pet(o, 'Rex');

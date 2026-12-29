@@ -317,4 +317,13 @@ describe('T14 și T16', () => {
     await ok(anon().rpc('worker_email_result', { p_token: 'jeton-test', p_id: n, p_ok: true }));
     expect(await claim()).toEqual([]);
   });
+  it('nicio funcție proprie nu are search_path variabil, iar întreținerea nu este chemată din conturi', async () => {
+    const f = await sql.query(`select p.oid::regprocedure::text f from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname in ('public','private') and not exists (select 1 from unnest(coalesce(p.proconfig,'{}')) c where c like 'search_path=%')`);
+    expect(f.rows).toEqual([]);
+    const w = await sql.query(
+      `select count(*)::int n from pg_proc p where p.proname like 'worker\\_%' and has_function_privilege('authenticated', p.oid, 'execute')`,
+    );
+    expect(w.rows[0].n).toBe(0);
+  });
 });

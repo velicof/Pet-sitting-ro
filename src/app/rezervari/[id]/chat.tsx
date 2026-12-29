@@ -101,7 +101,11 @@ export function Chat({
         ch.subscribe((s: string) => {
           if (!alive) return;
           setLive(s === 'SUBSCRIBED' ? 'on' : 'off');
-          if (s === 'SUBSCRIBED') flush();
+          if (s === 'SUBSCRIBED') {
+            // Ce s-a schimbat între încărcarea paginii și conectare nu mai vine ca eveniment.
+            flush();
+            changed.current();
+          }
         });
     });
     const show = () => {
@@ -119,7 +123,7 @@ export function Chat({
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
     const t = setInterval(() => {
-      if (document.visibilityState === 'visible' && ch.state !== 'joined') flush();
+      if (document.visibilityState === 'visible' && ch.state !== 'joined') on();
     }, 15000);
     return () => {
       alive = false;

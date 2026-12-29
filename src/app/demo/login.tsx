@@ -7,6 +7,8 @@ const P = [
   ['ana', 'Ana, proprietară', 'Are un câine și o pisică în Drumul Taberei.', '/'],
   ['mihai', 'Mihai, îngrijitor', 'Cazare cu 90 lei pe noapte și plimbări gratuite.', '/panou?rol=ofer'],
   ['ioana', 'Ioana, îngrijitoare', 'Vizite la domiciliu și cazare, în Ghencea.', '/panou?rol=ofer'],
+  ['elena', 'Elena, îngrijitoare', 'Vizite gratuite pentru pisici, în Drumul Taberei.', '/panou?rol=ofer'],
+  ['simona', 'Simona, îngrijitoare', 'Vizite cu 25 lei, în Drumul Taberei.', '/panou?rol=ofer'],
   ['radu', 'Radu, proprietar', 'Al doilea proprietar, pentru situații concurente.', '/'],
   ['moderator', 'Moderator', 'Aprobă anunțuri și vede statisticile.', '/admin'],
 ];

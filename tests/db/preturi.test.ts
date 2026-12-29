@@ -86,6 +86,21 @@ describe('preț', () => {
       ),
     ).toBe('durata_indisponibila');
   });
+  it('la o cerere publică, prețul scris anume sau ajutorul gratuit acoperă altă durată; tariful din anunț, nu', async () => {
+    const l = await listing(s, sql, 'walking', { base_price_bani: 3000 });
+    const calc = async (o: object) =>
+      (
+        await sql.query(`select private.compute_quote(l, $2::jsonb, 1, $3::jsonb) q from public.listings l where id = $1`, [
+          l,
+          JSON.stringify({ from: day(9), to: day(9), times: ['10:00'], duration: 45 }),
+          JSON.stringify(o),
+        ])
+      ).rows[0].q;
+    expect((await calc({ mode: 'CU_TARIF', unit_bani: 4500 })).total_bani).toBe(4500);
+    expect((await calc({ mode: 'GRATUIT' })).total_bani).toBe(0);
+    await expect(calc({})).rejects.toThrow('durata_indisponibila');
+    await expect(calc({ mode: 'CU_TARIF' })).rejects.toThrow('durata_indisponibila');
+  });
   it('program invalid, gol sau trecut', async () => {
     const l = await listing(s, sql, 'boarding');
     const q = (x: unknown) => code(anon().rpc('quote_listing', { p_listing: l, p_schedule: x, p_pets: [{ species: 'caine' }] }));

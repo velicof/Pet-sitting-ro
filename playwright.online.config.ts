@@ -17,5 +17,8 @@ export default defineConfig({
     trace: 'off',
     launchOptions: process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {},
   },
-  projects: [{ name: 'telefon', use: { ...devices['Pixel 7'] } }],
+  projects: [
+    { name: 'telefon', use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+  ],
 });

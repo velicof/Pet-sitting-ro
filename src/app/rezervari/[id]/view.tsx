@@ -28,6 +28,8 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
   const st = STATUS[b.status];
   const start = Date.parse(b.starts_at);
   const soon = now > start - 864e5;
+  // După trei zile de la final baza nu mai acceptă predarea; oferim ieșirea, nu un buton care dă eroare.
+  const missed = b.status === 'confirmed' && now > Date.parse(b.ends_at) + 3 * 864e5;
   const current = b.proposals.find((p) => p.version === b.version)!;
   const change = b.status !== 'requested' ? b.proposals.find((p) => p.kind === 'change' && p.status === 'active') : undefined;
   const pending = change ?? (b.status === 'requested' ? current : undefined);
@@ -65,13 +67,15 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
           ? `${partner.first_name} a confirmat. Mai este nevoie de acordul tău.`
           : 'Discutați detaliile. Rezervarea devine valabilă după ce confirmați amândoi aceeași versiune.'
       : b.status === 'confirmed'
-        ? soon
-          ? own
-            ? b.received_by_owner_at
-              ? 'Ai confirmat predarea.'
-              : 'Confirmă predarea când îngrijitorul a preluat animalul.'
-            : 'Apasă „Am primit animalul” la predare. De atunci începe jurnalul.'
-          : `Totul este stabilit. Îngrijirea începe ${fmtInstant(b.starts_at)}.`
+        ? missed
+          ? 'Perioada a trecut, iar predarea nu a fost confirmată în aplicație. Închide rezervarea sau spune-ne ce s-a întâmplat la „Ai o problemă?”.'
+          : soon
+            ? own
+              ? b.received_by_owner_at
+                ? 'Ai confirmat predarea.'
+                : 'Confirmă predarea când îngrijitorul a preluat animalul.'
+              : 'Apasă „Am primit animalul” la predare. De atunci începe jurnalul.'
+            : `Totul este stabilit. Îngrijirea începe ${fmtInstant(b.starts_at)}.`
         : b.status === 'in_progress'
           ? finished
             ? `Ai confirmat încheierea. Așteptăm răspunsul de la ${partner.first_name}.${solo ? ' Au trecut 48 de ore, poți încheia tu rezervarea.' : ' Dacă nu răspunde, poți încheia singur la 48 de ore după final.'}`
@@ -171,9 +175,14 @@ export function BookingView({ b, me, adult, myPets, first }: { b: Booking; me: s
                   </button>
                 </>
               )}
-              {b.status === 'confirmed' && soon && !(own && b.received_by_owner_at) && (
+              {b.status === 'confirmed' && soon && !missed && !(own && b.received_by_owner_at) && (
                 <button type="button" className="btn btn-main" disabled={act.busy} onClick={() => run('start_care', {})}>
                   {own ? 'Am predat animalul' : 'Am primit animalul'}
+                </button>
+              )}
+              {missed && (
+                <button type="button" className="btn btn-line" onClick={() => setDlg('cancel')}>
+                  Închide rezervarea
                 </button>
               )}
               {b.status === 'in_progress' && own && !b.received_by_owner_at && (

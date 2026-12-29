@@ -165,7 +165,14 @@ export function SitterRequest({ r, adult: isAdult, id }: { r: RequestPage; adult
         const x = await call<{ quote: Quote }>('preview_offer', { p_request: id, p_listing, p_override });
         if (on) setRes({ key: want, q: x.quote, err: '' });
       } catch (e) {
-        if (on) setRes({ key: want, q: null, err: message(e) });
+        if (on)
+          setRes({
+            key: want,
+            q: null,
+            err: /Durata aleasă/.test(message(e))
+              ? 'Cererea are altă durată decât anunțul tău. Alege „Alt tarif” și scrie prețul pentru durata cerută, sau oferă ajutor gratuit.'
+              : message(e),
+          });
       }
     }, 250);
     return () => {
