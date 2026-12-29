@@ -2,7 +2,7 @@
 import Link from '@/components/link';
 import { useState } from 'react';
 import { Boot, Alert, useAction } from '@/components/ui';
-import { TERMS_VERSION } from '@/lib/config';
+import { MAIL_LIMITED, MAIL_NOTE, TERMS_VERSION } from '@/lib/config';
 import { confirmUrl } from '@/lib/domain';
 import { AppError, sb } from '@/lib/supabase-browser';
 /** Mesajele serviciului de autentificare, fără a dezvălui dacă o adresă are deja cont. */
@@ -15,6 +15,7 @@ export function authError(e: { code?: string; message: string }) {
     over_request_rate_limit: 'Prea multe încercări. Așteaptă câteva minute.',
     same_password: 'Alege o parolă diferită de cea veche.',
     email_address_invalid: 'Verifică adresa de e-mail.',
+    email_address_not_authorized: 'Mediul de test nu poate trimite e-mail la această adresă. Folosește „Conturi demo”.',
     validation_failed: 'Verifică adresa de e-mail.',
     otp_expired: 'Linkul a expirat sau a fost deja folosit.',
     reauthentication_needed: 'Din motive de siguranță, folosește linkul „Ai uitat parola?”.',
@@ -229,6 +230,7 @@ export function AuthForm({ next, google, fresh }: { next: string; google: boolea
               Ai uitat parola?
             </Link>
           )}
+          {neu && MAIL_LIMITED && <p className="hint">{MAIL_NOTE}</p>}
           <p className="hint">Contul este gratuit. Același cont poate cere și oferi îngrijire.</p>
         </Boot>
       </form>

@@ -85,5 +85,8 @@ test('roluri online: 270 lei, gratuit, mesaje, izolare', async ({ enter }) => {
       [third, 'tert'],
     ] as const)
       await p.screenshot({ path: `${process.env.CAPTURI}/${n}.png` });
+  // Eliberăm intervalele: contul Anei anulează, cu motiv, ce a rezervat proba.
+  for (const id of [paid, zero])
+    expect((await a.rpc('cancel_booking', { p_booking: id, p_reason: 'Încheierea probei automate.' })).data).toBe('cancelled');
   console.log('REZERVARI', paid, zero);
 });

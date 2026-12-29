@@ -39,3 +39,5 @@ export const photo = async (color = '#e0a030') => ({
     .toBuffer(),
 });
 export const idOf = (page: Page) => page.url().match(/rezervari\/([0-9a-f-]{36})/)![1];
+/** Safari raportează astfel cererile întrerupte de trecerea la altă pagină, nu un defect al paginii. */
+export const cutBySafari = (t: string) => /due to access control checks|Failed to fetch RSC payload.*Load failed/.test(t);

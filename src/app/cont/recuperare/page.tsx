@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Boot, Alert, useAction } from '@/components/ui';
+import { MAIL_LIMITED, MAIL_NOTE } from '@/lib/config';
 import { confirmUrl } from '@/lib/domain';
 import { sb } from '@/lib/supabase-browser';
 import { authError } from '../form';
@@ -11,6 +12,7 @@ export default function Page() {
   return (
     <div className="mx-auto w-full max-w-md px-4 pt-8">
       <h1 className="mb-4">Recuperează accesul</h1>
+      {MAIL_LIMITED && <p className="hint mb-4">{MAIL_NOTE}</p>}
       {sent ? (
         <Alert tone="good">Dacă există un cont cu această adresă, vei primi un link pentru o parolă nouă. Verifică și dosarul Spam.</Alert>
       ) : (

@@ -4,6 +4,7 @@ import { db, day, person, type Person } from '../db/helpers';
 export { expect, day };
 export * from '../db/helpers';
 export * from './kit-pagina';
+import { cutBySafari } from './kit-pagina';
 export const PASS = 'Parola-test-1';
 type Fx = { sql: Client; open: (p?: Person | null, path?: string) => Promise<Page>; errors: string[] };
 /** `open` pornește un browser separat pentru fiecare persoană și reține orice eroare de consolă. */
@@ -35,8 +36,7 @@ export const test = base.extend<Fx>({
       });
       all.push(ctx);
       const page = await ctx.newPage();
-      // Safari raportează astfel cererile întrerupte de trecerea la altă pagină, nu un defect al paginii.
-      const cut = (t: string) => info.project.name === 'webkit' && /due to access control checks|Failed to fetch RSC payload.*Load failed/.test(t);
+      const cut = (t: string) => info.project.name === 'webkit' && cutBySafari(t);
       page.on('pageerror', (e) => !cut(e.message) && errors.push(e.message));
       page.on('console', (m) => {
         if (cut(m.text())) return;

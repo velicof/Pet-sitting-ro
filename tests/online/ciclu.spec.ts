@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { client, day, expect, idOf, isPhone, openPanel, photo, pickDates, pickPlace, say, sendRequest, tab, test, tomorrowHour } from './kit';
+import { client, day, expect, idOf, isPhone, openPanel, photo, pickDates, pickPlace, say, sendRequest, tab, test, tomorrowHour, visit } from './kit';
 
 const TITLU = `Vizite de probă ${Date.now().toString(36).slice(-5)}`;
 /** Pe telefon formularul este într-o foaie; în ambele cazuri lucrăm cu elementele vizibile. */
@@ -15,7 +15,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     id = '';
 
   await test.step('Mihai publică un anunț de probă, moderatorul îl aprobă', async () => {
-    await mihai.goto('/anunturi');
+    await visit(mihai, '/anunturi');
     await mihai.getByRole('button', { name: /^Vizit/ }).click();
     await mihai.waitForURL(/anunturi\/[0-9a-f-]{36}/);
     editor = new URL(mihai.url()).pathname;
@@ -43,7 +43,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     await mihai.getByRole('button', { name: /Trimite la verificare/ }).click();
     await expect(mihai.getByText('La verificare').first()).toBeVisible();
     const mod = await enter(/^(Echipa|Moderator)/);
-    await mod.goto('/admin');
+    await visit(mod, '/admin');
     const card = mod.getByTestId('de-verificat').filter({ hasText: TITLU });
     await card.getByRole('button', { name: 'Aprobă' }).click();
     await mod.getByRole('button', { name: 'Confirmă' }).click();
@@ -52,13 +52,14 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
   const slug = (await m.from('listings').select('slug').eq('id', editor.split('/')[2]).single()).data!.slug as string;
 
   await test.step('Ana găsește anunțul, cere o vizită, amândoi confirmă', async () => {
-    await ana.goto('/');
+    await visit(ana, '/');
     await ana.getByRole('button', { name: /^Vizit/ }).click();
     await pickPlace(ana, 'Drumul Taberei', /Drumul Taberei/);
     await pickDates(ana, day(1), day(1));
     await ana.getByRole('button', { name: 'Câine', exact: true }).click();
     await ana.getByRole('button', { name: 'Caută îngrijitori' }).click();
     await ana.waitForURL(/\/cauta/);
+    await expect(ana.getByTestId('anunt').filter({ hasText: TITLU })).toBeVisible();
     await shot(ana, '02-cautare');
     await ana.getByTestId('anunt').filter({ hasText: TITLU }).getByRole('link').first().click();
     await ana.waitForURL(/\/anunt\//);
@@ -78,7 +79,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     await sendRequest(ana);
     await ana.waitForURL(/\/rezervari\//);
     id = idOf(ana);
-    await mihai.goto(`/rezervari/${id}`);
+    await visit(mihai, `/rezervari/${id}`);
     await say(mihai, 'Ajung la timp, îmi place Bruno.');
     await shot(mihai, '05-conversatie');
     await tab(mihai, 'Rezervarea');
@@ -171,7 +172,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     expect((await a.rpc('get_booking', { p_id: id })).data.reviews).toHaveLength(2);
     expect((await radu.rpc('submit_review', { p_booking: id, p_rating: 1, p_body: 'terț' })).error).not.toBeNull();
     const v = await enter(null);
-    await v.goto(`/anunt/${slug}`);
+    await visit(v, `/anunt/${slug}`);
     await expect(v.getByText(text)).toBeVisible();
     await expect(v.getByText('Proprietar punctual, predare simplă.')).toHaveCount(0);
   });
@@ -179,7 +180,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
   const closed = day(20),
     next = day(21);
   const calendar = async (action: string) => {
-    await mihai.goto(`/calendar?luna=${closed.slice(0, 7)}`);
+    await visit(mihai, `/calendar?luna=${closed.slice(0, 7)}`);
     await mihai
       .getByRole('region', { name: 'Luna' })
       .getByRole('button', { name: new RegExp(`^\\S+, ${+closed.slice(8)} `) })
@@ -189,7 +190,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     await expect(mihai.getByRole('dialog')).toHaveCount(0);
   };
   await test.step('tariful devine 40 lei, o zi devine indisponibilă', async () => {
-    await mihai.goto(editor);
+    await visit(mihai, editor);
     await pas('Tarif');
     await mihai.getByLabel(/^Tarif pe vizită/).fill('40');
     await saved(mihai);
@@ -220,7 +221,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     });
     await test.step('a doua rezervare confirmată, apoi anulată: locul se eliberează', async () => {
       const second = idOf(ana);
-      await mihai.goto(`/rezervari/${second}`);
+      await visit(mihai, `/rezervari/${second}`);
       await mihai.getByRole('button', { name: 'Confirmă rezervarea' }).click();
       await expect(ana.getByTestId('pas')).toContainText('Mai este nevoie de acordul tău');
       await ana.getByRole('button', { name: 'Confirmă rezervarea' }).click();
@@ -241,7 +242,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
     });
   } finally {
     await calendar('Revino la programul obișnuit');
-    await mihai.goto(editor);
+    await visit(mihai, editor);
     await mihai.getByRole('button', { name: 'Arhivează' }).click();
     await expect(mihai.getByText('Anunțul este arhivat')).toBeVisible();
   }
@@ -251,7 +252,7 @@ test('ciclul complet: anunț, predare, jurnal, final, recenzii, rezervă din nou
 test('cerere publică: două oferte private, 0 lei și 50 lei, una singură aleasă, apoi anulată', async ({ enter, shot }) => {
   test.setTimeout(240_000);
   const [ana, elena, simona] = await Promise.all([enter(/^Ana/), enter(/^Elena/), enter(/^Simona/)]);
-  await ana.goto('/cereri/nou');
+  await visit(ana, '/cereri/nou');
   await ana.getByRole('button', { name: /^Vizit/ }).click();
   await pickPlace(ana, 'Drumul', /Drumul Taberei/);
   const d = isPhone(ana) ? 33 : 36;
@@ -269,7 +270,7 @@ test('cerere publică: două oferte private, 0 lei și 50 lei, una singură alea
   await ana.waitForURL(/cereri\/[0-9a-f-]{36}/);
   const url = new URL(ana.url()).pathname;
   for (const p of [elena, simona]) {
-    await p.goto(url);
+    await visit(p, url);
     await expect(p.locator('body')).not.toContainText('Miți');
     if (p === simona) {
       // cererea are 30 de minute, anunțul Simonei 20: scrie prețul pentru durata cerută
@@ -281,7 +282,7 @@ test('cerere publică: două oferte private, 0 lei și 50 lei, una singură alea
     await p.getByRole('button', { name: 'Trimite oferta' }).click();
     await p.waitForURL(/rezervari/);
   }
-  await simona.goto(url);
+  await visit(simona, url);
   await expect(simona.locator('body')).not.toContainText('Elena');
   await ana.reload();
   const o = ana.getByTestId('oferta');
