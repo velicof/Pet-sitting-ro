@@ -12,6 +12,8 @@ export const test = base.extend<Fx>({
   sql: async ({}, run) => {
     const c = await db();
     await run(c);
+    // Anunțurile unui test încheiat nu mai ocupă prima pagină de rezultate (24) a celorlalte.
+    await c.query(`update public.listings set status = 'archived' where owner_id = any($1::uuid[])`, [made.splice(0)]);
     await c.end();
   },
   errors: async ({}, run) => {
@@ -57,9 +59,11 @@ export async function login(page: Page, email: string, path = '/panou', pass = P
   await page.locator('form').getByRole('button', { name: 'Intră în cont' }).click();
   await page.waitForURL((u) => u.pathname === path.split('?')[0]);
 }
+const made: string[] = [];
 export const people = async (sql: Client, ...names: string[]) => {
   const r: Person[] = [];
   for (const n of names) r.push(await person(sql, n));
+  made.push(...r.map((x) => x.id));
   return r;
 };
 /** Mută rezervarea în timp, ca să putem parcurge predarea și finalul fără să așteptăm zile. */

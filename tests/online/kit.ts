@@ -5,7 +5,8 @@ import { cutBySafari } from '../e2e/kit-pagina';
 export { expect };
 export * from '../e2e/kit-pagina';
 export { day } from '../db/helpers';
-const PASS = readEnv('.env.demo').DEMO_PASSWORD;
+// Parola demo online stă separat: refacerea locală de la zero schimbă .env.demo.
+const PASS = readEnv(process.env.ONLINE_PAROLA ?? '.env.online').DEMO_PASSWORD;
 const url = process.env.ONLINE_SUPABASE_URL!,
   key = process.env.ONLINE_SUPABASE_KEY!;
 /** Client obișnuit, cu cheia publicabilă: vede exact ce vede persoana respectivă. */

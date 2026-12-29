@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-// Probă pe preview-ul privat: ONLINE_LINK (link de acces Vercel), adresa și cheia publicabilă Supabase, parola din .env.demo.
+// Probă pe preview-ul privat: ONLINE_LINK (link de acces Vercel), adresa și cheia publicabilă Supabase, parola din .env.online.
 export default defineConfig({
   testDir: 'tests/online',
   timeout: 170_000,

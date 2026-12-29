@@ -178,9 +178,15 @@ export function Sheet({
       ref={ref}
       className="sheet"
       aria-label={title}
+      onCancel={(e) => {
+        // Escape și gestul „înapoi” trec prin starea paginii. Altfel o redeschidere rapidă s-ar pierde.
+        if (e.target !== ref.current) return;
+        e.preventDefault();
+        onClose();
+      }}
       onClose={(e) => {
-        // Ignoră închiderea unui dialog imbricat și închiderea cerută din cod, care sosește după ce s-a deschis altul.
-        if (open && e.target === ref.current) onClose();
+        // Ignoră închiderea unui dialog imbricat și evenimentul întârziat, sosit după ce dialogul s-a redeschis.
+        if (open && e.target === ref.current && !ref.current.open) onClose();
       }}
       onClick={(e) => {
         if (e.target === ref.current) onClose();

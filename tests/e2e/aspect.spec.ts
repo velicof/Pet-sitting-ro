@@ -120,6 +120,11 @@ test('tastatură: căutare completă fără mouse, focus vizibil, dialogul se î
   await p.keyboard.press('Escape');
   await expect(p.getByRole('dialog')).toBeHidden();
   await expect(c).toBeFocused();
+  // Închis și redeschis imediat: evenimentul întârziat de închidere nu mai anulează redeschiderea.
+  for (let i = 0; i < 5; i++) {
+    await p.keyboard.press('Enter');
+    await p.keyboard.press('Escape');
+  }
   await p.keyboard.press('Enter');
   await p.locator(`#zi-${day(0)}`).focus();
   await p.keyboard.press('ArrowDown');
